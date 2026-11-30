@@ -51,7 +51,7 @@
       <i class="fas fa-school fa-2x me-3 text-primary"></i>
       <div>
         <h4 class="mb-0 fw-bold">Anjungan Presensi Murid</h4>
-        <small class="text-info fw-semibold">SMK Negeri 1 Klaten Ver.8</small>
+        <small class="text-info fw-semibold">SMK Negeri 1 Klaten Ver.9</small>
       </div>
     </div>
     
@@ -253,10 +253,19 @@
     function cabutOtorisasiPerangkat() {
         localStorage.removeItem(DEVICE_TOKEN_KEY);
         cekOtorisasiPerangkat();
+        
         const modalEl = document.getElementById('modalMenuAdmin');
         const modal = bootstrap.Modal.getInstance(modalEl);
         if (modal) modal.hide();
         Swal.fire({ icon: 'info', title: 'Otorisasi Dicabut', text: 'Perangkat kembali dikunci.' });
+    }
+
+    // --- PANCAKODING: HELPER MODULAR TUTUP MODAL ADMIN ---
+    function tutupMenuAdmin() {
+        const modalEl = document.getElementById('modalMenuAdmin');
+        if (!modalEl) return;
+        const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+        modal.hide();
     }
 
     function bukaMenuAdmin() {
@@ -285,8 +294,14 @@
             badge.className = 'badge bg-success p-2';
             badge.innerHTML = `<i class="fas fa-check-circle me-1"></i> Folder Foto: [ ${photoDirectoryHandle.name} ]`;
             
-            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Akses folder berhasil! Foto akan tersimpan senyap ke folder ini.', showConfirmButton: false, timer: 3000 });
-            nisInput.focus();
+            tutupMenuAdmin(); // Otomatis menutup hamburger menu
+            Swal.fire({ 
+                icon: 'success', 
+                title: 'Folder Foto Terhubung!', 
+                text: `Foto presensi akan tersimpan otomatis ke folder [ ${photoDirectoryHandle.name} ].`, 
+                timer: 2200, 
+                showConfirmButton: false 
+            }).then(() => nisInput.focus());
         } catch (e) {
             console.log('Pemilihan folder dibatalkan.', e);
         }
@@ -332,8 +347,17 @@
           localStorage.setItem('db_murid_lokal', JSON.stringify(cleanStudents));
           if(res.shift) localStorage.setItem('db_shift_lokal', JSON.stringify(res.shift)); // PANCAKODING: Simpan shift lokal
           cekStatusDatabaseLokal(); 
-          Swal.fire({ icon: 'success', title: 'Berhasil', text: `${res.data.length} data murid tersimpan!`, timer: 2000, showConfirmButton: false });
-          nisInput.focus();
+
+         tutupMenuAdmin(); // Otomatis menutup hamburger menu
+          Swal.fire({ 
+            icon: 'success', 
+            title: 'Update DB Berhasil!', 
+            text: `${res.data.length} data murid & jadwal shift tersimpan di lokal.`, 
+            timer: 2000, 
+            showConfirmButton: false 
+          }).then(() => nisInput.focus());
+        } else {
+          Swal.fire('Gagal', res.message || 'Gagal memproses data dari server.', 'error');
         }
       }).catch(err => Swal.fire('Error', 'Gagal terhubung ke server.', 'error'));
     }
@@ -677,20 +701,45 @@ let statusScan = ''; let color = ''; let icon = '';
     }
 
     function exportExcelOffline(isAuto = false) {
-        if (!db) return;
+        if (!db){
+          if (!isAuto) Swal.fire('Error', 'Database lokal belum siap.', 'error');
+          return;
+        } 
+
         const tx = db.transaction(["scans"], "readonly");
         const request = tx.objectStore("scans").getAll();
         request.onsuccess = function() {
             const dataAntrean = request.result;
-            if (dataAntrean.length === 0) return;
+            if (dataAntrean.length === 0) {
+              if (!isAuto) {
+                    tutupMenuAdmin();
+                    Swal.fire({ icon: 'info', title: 'Data Kosong', text: 'Tidak ada data antrean lokal untuk di-backup.', timer: 2000, showConfirmButton: false });
+                }
+                return;
+            }
             const dbLokal = JSON.parse(localStorage.getItem('db_murid_lokal') || '[]');
             let excelData = [['No', 'Tanggal', 'Waktu', 'NISN', 'Nama Siswa', 'Kelas']];
             dataAntrean.forEach((scan, i) => {
                 const s = dbLokal.find(x => x.nis === scan.nis) || { nama: '-', kelas: '-' };
                 excelData.push([i + 1, scan.tanggal, scan.waktu, scan.nis, s.nama, s.kelas]);
             });
-            const ws = XLSX.utils.aoa_to_sheet(excelData); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Backup_Presensi");
-            XLSX.writeFile(wb, `Backup_Presensi_${new Date().toISOString().slice(0,10)}.xlsx`);
+            const ws = XLSX.utils.aoa_to_sheet(excelData); 
+            const wb = XLSX.utils.book_new(); 
+            XLSX.utils.book_append_sheet(wb, ws, "Backup_Presensi");
+            const namaFile = `Backup_Presensi_${new Date().toISOString().slice(0,10)}.xlsx`;
+            XLSX.writeFile(wb, namaFile);
+
+            if (!isAuto) {
+                tutupMenuAdmin(); // Otomatis menutup hamburger menu
+                Swal.fire({ 
+                    icon: 'success', 
+                    title: 'Backup Excel Selesai!', 
+                    text: `${dataAntrean.length} data berhasil diunduh (${namaFile}).`, 
+                    timer: 2200, 
+                    showConfirmButton: false 
+                }).then(() => nisInput.focus());
+            }
+
         };
     }
 
