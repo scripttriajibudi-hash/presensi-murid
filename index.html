@@ -323,7 +323,13 @@
       fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'getSiswaData' }) })
       .then(res => res.json()).then(res => {
         if(res.success) {
-          localStorage.setItem('db_murid_lokal', JSON.stringify(res.data));
+          // PANCAKODING: Bersihkan tanda petik dan spasi saat simpan ke localStorage
+          const cleanStudents = (res.data || []).map(s => ({
+            nis: String(s.nis || '').replace(/^'/, '').trim(),
+            nama: String(s.nama || '').trim(),
+            kelas: String(s.kelas || '').trim()
+          }));
+          localStorage.setItem('db_murid_lokal', JSON.stringify(cleanStudents));
           if(res.shift) localStorage.setItem('db_shift_lokal', JSON.stringify(res.shift)); // PANCAKODING: Simpan shift lokal
           cekStatusDatabaseLokal(); 
           Swal.fire({ icon: 'success', title: 'Berhasil', text: `${res.data.length} data murid tersimpan!`, timer: 2000, showConfirmButton: false });
@@ -534,8 +540,28 @@ let statusScan = ''; let color = ''; let icon = '';
     }
 
     // PANCAKODING: Mode Pengiriman Satu per Satu yang Super Ringan
+    let syncWatchdogTimer = null;
+
     function mulaiSinkronisasiKeServer(isSilent = false) {
-        if (!db || isSyncing) return;
+        if (!db) {
+            if (!isSilent) Swal.fire('Error', 'Database lokal belum siap.', 'error');
+            return;
+        }
+        
+        // Jika user klik manual, paksa tutup Modal Admin agar panel progress terlihat jelas
+        if (!isSilent) {
+            const modalEl = document.getElementById('modalMenuAdmin');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            if (modal) modal.hide();
+        }
+
+        if (isSyncing) {
+            if (!isSilent) {
+                Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'Proses pengiriman sedang berjalan di latar belakang...', showConfirmButton: false, timer: 2500 });
+            }
+            return;
+        }
+
         const tx = db.transaction(["scans"], "readonly");
         const request = tx.objectStore("scans").getAll();
 
@@ -543,12 +569,17 @@ let statusScan = ''; let color = ''; let icon = '';
             const dataBelumTerkirim = request.result;
             if (dataBelumTerkirim.length > 0) {
                 isSyncing = true;
-                if(!isSilent) {
-                    const monitor = document.getElementById('syncMonitor');
-                    monitor.classList.remove('d-none');
-                    monitor.style.borderLeftColor = '#f59e0b';
-                    document.getElementById('syncIcon').className = 'fas fa-sync-alt spin-icon text-warning fa-lg';
-                }
+                
+                // PANCAKODING WATCHDOG: Reset otomatis jika koneksi menggantung > 45 detik
+                clearTimeout(syncWatchdogTimer);
+                syncWatchdogTimer = setTimeout(() => { isSyncing = false; }, 45000);
+
+                const monitor = document.getElementById('syncMonitor');
+                monitor.classList.remove('d-none');
+                monitor.style.zIndex = '10000';
+                monitor.style.borderLeftColor = '#f59e0b';
+                document.getElementById('syncIcon').className = 'fas fa-sync-alt spin-icon text-warning fa-lg';
+                
                 kirimDataSatuPerSatu(dataBelumTerkirim, 0, dataBelumTerkirim.length, isSilent);
             } else {
                 if(!isSilent) Swal.fire({ icon: 'info', title: 'Tuntas', text: 'Tidak ada data antrean.', timer: 1500, showConfirmButton: false });
@@ -557,8 +588,11 @@ let statusScan = ''; let color = ''; let icon = '';
     }
 
     function kirimDataSatuPerSatu(dataArray, currentIndex, totalData, isSilent) {
+        // 1. PINTU KELUAR SUKSES: Semua antrean tuntas terkirim
         if (currentIndex >= dataArray.length) {
-            isSyncing = false; updateBadgeAntrean();
+            clearTimeout(syncWatchdogTimer); // Matikan timer pengaman
+            isSyncing = false; 
+            updateBadgeAntrean();
             document.getElementById('syncIcon').className = 'fas fa-check-circle text-success fa-lg';
             document.getElementById('syncMonitor').style.borderLeftColor = '#198754';
             document.getElementById('syncProgressText').innerText = `Selesai Terkirim!`;
@@ -571,45 +605,58 @@ let statusScan = ''; let color = ''; let icon = '';
         document.getElementById('syncProgressText').innerText = `Mengirim: ${currentIndex + 1} dari ${totalData}`;
         document.getElementById('syncDetailText').innerText = `Data NIS: ${dataKirim.nis}`;
 
+        // Reset timer pengaman per-item (45 detik) agar ratusan antrean tidak putus di tengah jalan
+        clearTimeout(syncWatchdogTimer);
+        syncWatchdogTimer = setTimeout(() => { isSyncing = false; }, 45000);
+
+        // Pertahankan identitas Kios 1-5 dari localStorage
         let kioskId = "Kiosk " + (localStorage.getItem("stp2k_kiosk_number") || "1");
 
         fetch(API_URL, {
-            method: "POST", 
+            method: "POST",
+            redirect: "follow", // Wajib untuk Google Apps Script Web App
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({ 
-                action: "prosesScanHadirSatuSaja", // Memanggil fungsi baru di GS
-                nis: dataKirim.nis, 
+                action: "prosesScanHadirSatuSaja",
+                nis: String(dataKirim.nis).trim(), 
                 waktu: dataKirim.waktu, 
                 tanggal: dataKirim.tanggal,
                 kioskId: kioskId 
             })
         })
-        .then(res => res.json())
         .then(res => {
-            if(res.success) {
+            if (!res.ok) throw new Error("HTTP Error " + res.status);
+            return res.json();
+        })
+        .then(res => {
+            const msg = (res.message || "").toLowerCase();
+            // Hapus antrean jika sukses ATAU ditolak secara logika bisnis (anti-clogging)
+            const bolehHapus = res.success || 
+                               msg.includes('sudah melakukan presensi') || 
+                               msg.includes('tidak ditemukan') || 
+                               msg.includes('belum saatnya pulang') || 
+                               msg.includes('ditolak') || 
+                               msg.includes('libur');
+
+            if (bolehHapus) {
+                if (!res.success) console.warn(`[Auto-Clear] Sinkronisasi Di-Skip: ${res.message}`);
                 const tx = db.transaction(["scans"], "readwrite");
                 tx.objectStore("scans").delete(dataKirim.id); 
                 tx.oncomplete = () => {
                     document.getElementById('badgeAntrean').innerText = dataArray.length - (currentIndex + 1);
-                    setTimeout(() => kirimDataSatuPerSatu(dataArray, currentIndex + 1, totalData, isSilent), 300); 
+                    setTimeout(() => kirimDataSatuPerSatu(dataArray, currentIndex + 1, totalData, isSilent), 250); 
                 };
             } else {
-                // --- PANCAKODING V27.4.1 FIX: HAPUS ANTREAN JIKA DITOLAK SERVER SECARA LOGIKA ---
-const msg = (res.message || "").toLowerCase();
-if (msg.includes('sudah melakukan presensi') || msg.includes('tidak ditemukan') || msg.includes('belum saatnya pulang') || msg.includes('ditolak')) {
-    const tx = db.transaction(["scans"], "readwrite");
-    tx.objectStore("scans").delete(dataKirim.id); // Hapus agar tidak nyangkut (clogging)
-    tx.oncomplete = () => {
-        console.warn(`[Auto-Clear] Sinkronisasi Di-Skip: ${res.message}`);
-        document.getElementById('badgeAntrean').innerText = dataArray.length - (currentIndex + 1);
-        setTimeout(() => kirimDataSatuPerSatu(dataArray, currentIndex + 1, totalData, isSilent), 300);
-    };
-} else {
-    // Jika error asli (misal limit kuota API google), tetap lempar ke mode Retry
-    throw new Error(res.message); 
-}
+                // Jika error asli server/kuota, lempar ke mode Retry
+                throw new Error(res.message || "Gagal diproses server"); 
             }
-        }).catch(err => {
-            isSyncing = false; updateBadgeAntrean();
+        })
+        .catch(err => {
+            // 2. PINTU KELUAR GAGAL: Matikan timer pengaman & buka kunci isSyncing
+            clearTimeout(syncWatchdogTimer);
+            isSyncing = false; 
+            updateBadgeAntrean();
+            
             document.getElementById('syncIcon').className = 'fas fa-exclamation-triangle text-danger fa-lg spin-icon';
             document.getElementById('syncMonitor').style.borderLeftColor = '#dc3545';
             document.getElementById('syncProgressText').innerText = `Koneksi Terputus!`;
