@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Portal Presensi v.8 OK - SMKN 1 Klaten</title>
+  <title>Portal Presensi v.30.5 OK - SMKN 1 Klaten</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -51,7 +51,7 @@
       <i class="fas fa-school fa-2x me-3 text-primary"></i>
       <div>
         <h4 class="mb-0 fw-bold">Anjungan Presensi Murid</h4>
-        <small class="text-info fw-semibold">SMK Negeri 1 Klaten Ver.9</small>
+        <small class="text-info fw-semibold">SMK Negeri 1 Klaten Ver.8</small>
       </div>
     </div>
     
@@ -62,6 +62,7 @@
       </div>
       
       <span id="dbStatusBadge" class="badge bg-secondary p-2 me-1" style="font-size: 0.85rem;"><i class="fas fa-database me-1"></i> DB Kosong</span>
+      <span id="syncStatusBadge" class="badge bg-success p-2 me-1" style="font-size: 0.85rem; cursor: pointer;" onclick="mulaiSinkronisasiKeServer()" title="Klik untuk mengirim antrean sekarang"><i class="fas fa-check-circle me-1"></i> Aman Dimatikan (0)</span>
       
       <!-- Indikator Status Perangkat -->
       <span id="deviceStatusBadge" class="badge bg-danger p-2" style="font-size: 0.85rem; cursor: pointer;" onclick="mintaOtorisasiPerangkat()"><i class="fas fa-lock me-1"></i> Perangkat Terkunci</span>
@@ -164,8 +165,43 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbzm8lEKgl0lJL7DA68bIZNITDdMPYAWqqsOlXrzc0b_Ba5zF-2bimJH4Q-zSoelA1K3/exec";
     const AUTO_SYNC_THRESHOLD = 250; 
     const AUTO_RETRY_DELAY_MS = 10000; 
+    const MICRO_BATCH_SIZE = 12;      // Ukuran paket kecil (12 murid/paket): cepat & aman jika PC dimatikan paksa
+    const FETCH_TIMEOUT_MS = 15000;   // Batas tunggu 15 detik agar jaringan putus tidak membuat layar macet
+
+    // Otomatis lanjut kirim antrean begitu koneksi internet kembali tersambung
+    window.addEventListener('online', () => {
+        console.log('[Network Online] Internet tersambung kembali, memeriksa antrean presensi...');
+        setTimeout(() => jalankanPeriodicAutoSync(), 1500);
+    }); 
     // PANCAKODING V21.2: KONFIGURASI KEAMANAN & CRON HYBRID SYNC
-    const ADMIN_PIN = "57465"; // PIN Super Admin untuk buka menu / otorisasi perangkat
+    const ADMIN_PIN_FALLBACK = "309691"; // Cadangan offline sesuai PIN_KIOSK_MASTER server
+async function verifikasiPinKioskAman(pinInput) {
+    const cleanPin = String(pinInput || '').trim();
+    if (!cleanPin) return false;
+    const kioskId = "Kiosk " + (localStorage.getItem("stp2k_kiosk_number") || "Baru");
+    try {
+        const controller = new AbortController();
+        const tId = setTimeout(() => controller.abort(), 5000);
+        const resp = await fetch(API_URL, {
+            method: "POST",
+            redirect: "follow",
+            signal: controller.signal,
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "verifikasiPinKiosk", pin: cleanPin, kioskId: kioskId })
+        });
+        clearTimeout(tId);
+        const res = await resp.json();
+        if (res && res.success) {
+            localStorage.setItem("stp2k_cached_pin", cleanPin);
+            return true;
+        }
+        return false;
+    } catch (e) {
+        // Mode Offline: cocokkan dengan PIN tersimpan lokal atau cadangan master
+        const savedPin = localStorage.getItem("stp2k_cached_pin") || ADMIN_PIN_FALLBACK;
+        return cleanPin === savedPin;
+    }
+}
     const DEVICE_TOKEN_KEY = "stp2k_kiosk_device_token";
     // PANCAKODING V24: Anti-Tabrakan 3 PC (Base 3 menit + Acak 0 s.d 40 detik)
     const randomJitter = Math.floor(Math.random() * 40000); 
@@ -222,9 +258,12 @@
             title: 'Otorisasi Mesin Kiosk',
             text: 'Masukkan PIN Master untuk mengaktifkan perangkat ini:',
             input: 'password', showCancelButton: true, confirmButtonText: 'Lanjut', cancelButtonText: 'Batal'
-        }).then((res) => {
-            if (res.isConfirmed) {
-                if (res.value === ADMIN_PIN) {
+        }).then(async (res) => {
+    if (res.isConfirmed) {
+        Swal.fire({ title: 'Memverifikasi PIN...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        const isValidPin = await verifikasiPinKioskAman(res.value);
+        Swal.close();
+        if (isValidPin) {
                     Swal.fire({
                         title: 'Identitas PC', 
                         text: 'Ketik Nomor Mesin Kiosk Ini (Contoh: 1, 2, atau 10):',
@@ -277,14 +316,19 @@
             showCancelButton: true,
             confirmButtonText: 'Buka Menu',
             cancelButtonText: 'Batal'
-        }).then((res) => {
-            if (res.isConfirmed && res.value === ADMIN_PIN) {
-                const modal = new bootstrap.Modal(document.getElementById('modalMenuAdmin'));
-                modal.show();
-            } else if (res.isConfirmed) {
-                Swal.fire({ icon: 'error', title: 'Gagal', text: 'PIN Salah!' });
-            }
-        });
+        }).then(async (res) => {
+    if (res.isConfirmed) {
+        Swal.fire({ title: 'Memverifikasi PIN...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        const isValidPin = await verifikasiPinKioskAman(res.value);
+        Swal.close();
+        if (isValidPin) {
+            const modal = new bootstrap.Modal(document.getElementById('modalMenuAdmin'));
+            modal.show();
+        } else {
+            Swal.fire({ icon: 'error', title: 'Gagal', text: 'PIN Salah!' });
+        }
+    }
+});
     }
 
     async function aturFolderFoto() {
@@ -424,8 +468,9 @@ let statusScan = ''; let color = ''; let icon = '';
         
         for (let i = 0; i < shiftLokal.length; i++) {
             let r = shiftLokal[i];
-            let matchTgl = (r.tipe === 'TANGGAL' && r.hariTgl === todayDateStr);
-            let matchHari = (r.tipe === 'HARI' && r.hariTgl.toLowerCase() === todayDayStr.toLowerCase());
+            let tipeAturan = String(r.tipe || '').toUpperCase().trim();
+            let matchTgl = (tipeAturan === 'TANGGAL' && r.hariTgl === todayDateStr);
+            let matchHari = (tipeAturan === 'HARI' && String(r.hariTgl || '').toLowerCase() === todayDayStr.toLowerCase());
             
             if (matchTgl || matchHari) {
                 let aturanKelas = String(r.kelas || 'SEMUA').trim().toUpperCase();
@@ -433,10 +478,10 @@ let statusScan = ''; let color = ''; let icon = '';
                 let matchKelas = (aturanKelas === 'SEMUA' || aturanKelas === tingkatMurid);
                 if (matchKelas) {
                     let currentPrio = 0;
-                    if (matchTgl && r.kelas !== 'Semua') currentPrio = 4;
-                    else if (matchTgl && r.kelas === 'Semua') currentPrio = 3;
-                    else if (matchHari && r.kelas !== 'Semua') currentPrio = 2;
-                    else if (matchHari && r.kelas === 'Semua') currentPrio = 1;
+                    if (matchTgl && aturanKelas !== 'SEMUA') currentPrio = 4;
+                    else if (matchTgl && aturanKelas === 'SEMUA') currentPrio = 3;
+                    else if (matchHari && aturanKelas !== 'SEMUA') currentPrio = 2;
+                    else if (matchHari && aturanKelas === 'SEMUA') currentPrio = 1;
                     
                     if (currentPrio > rulePriority) { rulePriority = currentPrio; jadwal = r; }
                 }
@@ -472,7 +517,9 @@ let statusScan = ''; let color = ''; let icon = '';
         }
 // ------------------------------------------------
         // --- PANCAKODING V27.4: CACHE LOKAL ANTI-SCAN GANDA (POP-UP INSTAN) ---
-        let sesiDeteksi = statusScan.includes("PAGI") ? "Pagi" : (statusScan.includes("PULANG") ? "Siang/Pulang" : "Luar Jam");
+        let sesiDeteksi = (statusScan.includes("PAGI") || statusScan === "TIDAK HADIR UPACARA")
+  ? "Pagi"
+  : (statusScan === "PULANG TEPAT WAKTU" ? "Siang/Pulang" : "Luar Jam");
 
         if (sesiDeteksi !== "Luar Jam") {
             let riwayatLokal = JSON.parse(localStorage.getItem('riwayat_scan_lokal') || '{"tanggal":"","data":{}}');
@@ -563,8 +610,9 @@ let statusScan = ''; let color = ''; let icon = '';
         };
     }
 
-    // PANCAKODING: Mode Pengiriman Satu per Satu yang Super Ringan
+    // PANCAKODING V30.3: Mode Pengiriman Micro-Batch (12 Data/Paket) + Transactional Checkpoint
     let syncWatchdogTimer = null;
+    let syncRetryTimer = null;
 
     function mulaiSinkronisasiKeServer(isSilent = false) {
         if (!db) {
@@ -572,7 +620,6 @@ let statusScan = ''; let color = ''; let icon = '';
             return;
         }
         
-        // Jika user klik manual, paksa tutup Modal Admin agar panel progress terlihat jelas
         if (!isSilent) {
             const modalEl = document.getElementById('modalMenuAdmin');
             const modal = bootstrap.Modal.getInstance(modalEl);
@@ -581,10 +628,12 @@ let statusScan = ''; let color = ''; let icon = '';
 
         if (isSyncing) {
             if (!isSilent) {
-                Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'Proses pengiriman sedang berjalan di latar belakang...', showConfirmButton: false, timer: 2500 });
+                Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'Proses pengiriman paket sedang berjalan...', showConfirmButton: false, timer: 2500 });
             }
             return;
         }
+
+        clearInterval(syncRetryTimer);
 
         const tx = db.transaction(["scans"], "readonly");
         const request = tx.objectStore("scans").getAll();
@@ -594,9 +643,8 @@ let statusScan = ''; let color = ''; let icon = '';
             if (dataBelumTerkirim.length > 0) {
                 isSyncing = true;
                 
-                // PANCAKODING WATCHDOG: Reset otomatis jika koneksi menggantung > 45 detik
                 clearTimeout(syncWatchdogTimer);
-                syncWatchdogTimer = setTimeout(() => { isSyncing = false; }, 45000);
+                syncWatchdogTimer = setTimeout(() => { isSyncing = false; }, 35000);
 
                 const monitor = document.getElementById('syncMonitor');
                 monitor.classList.remove('d-none');
@@ -604,97 +652,109 @@ let statusScan = ''; let color = ''; let icon = '';
                 monitor.style.borderLeftColor = '#f59e0b';
                 document.getElementById('syncIcon').className = 'fas fa-sync-alt spin-icon text-warning fa-lg';
                 
-                kirimDataSatuPerSatu(dataBelumTerkirim, 0, dataBelumTerkirim.length, isSilent);
+                kirimDataMicroBatch(dataBelumTerkirim, 0, dataBelumTerkirim.length, isSilent);
             } else {
-                if(!isSilent) Swal.fire({ icon: 'info', title: 'Tuntas', text: 'Tidak ada data antrean.', timer: 1500, showConfirmButton: false });
+                updateBadgeAntrean();
+                if (!isSilent) Swal.fire({ icon: 'info', title: 'Tuntas', text: 'Tidak ada data antrean. PC aman dimatikan.', timer: 1800, showConfirmButton: false });
             }
         };
     }
 
-    function kirimDataSatuPerSatu(dataArray, currentIndex, totalData, isSilent) {
-        // 1. PINTU KELUAR SUKSES: Semua antrean tuntas terkirim
+    function kirimDataMicroBatch(dataArray, currentIndex, totalData, isSilent) {
+        // 1. PINTU KELUAR SUKSES: Semua paket tuntas terkirim
         if (currentIndex >= dataArray.length) {
-            clearTimeout(syncWatchdogTimer); // Matikan timer pengaman
+            clearTimeout(syncWatchdogTimer);
             isSyncing = false; 
             updateBadgeAntrean();
             document.getElementById('syncIcon').className = 'fas fa-check-circle text-success fa-lg';
             document.getElementById('syncMonitor').style.borderLeftColor = '#198754';
-            document.getElementById('syncProgressText').innerText = `Selesai Terkirim!`;
+            document.getElementById('syncProgressText').innerText = `Selesai Terkirim! (Aman Dimatikan)`;
             document.getElementById('syncDetailText').innerText = `${totalData} data berhasil masuk server.`;
             setTimeout(() => { document.getElementById('syncMonitor').classList.add('d-none'); }, 4000);
             return;
         }
         
-        const dataKirim = dataArray[currentIndex];
-        document.getElementById('syncProgressText').innerText = `Mengirim: ${currentIndex + 1} dari ${totalData}`;
-        document.getElementById('syncDetailText').innerText = `Data NIS: ${dataKirim.nis}`;
+        const batchSlice = dataArray.slice(currentIndex, currentIndex + MICRO_BATCH_SIZE);
+        const endNum = Math.min(currentIndex + batchSlice.length, totalData);
+        const sisaSetelahPaket = totalData - endNum;
 
-        // Reset timer pengaman per-item (45 detik) agar ratusan antrean tidak putus di tengah jalan
+        document.getElementById('syncProgressText').innerText = `Mengirim Paket: ${currentIndex + 1}–${endNum} dari ${totalData}`;
+        document.getElementById('syncDetailText').innerText = `Menyimpan ${batchSlice.length} data sekaligus (Jangan matikan PC)...`;
+
         clearTimeout(syncWatchdogTimer);
-        syncWatchdogTimer = setTimeout(() => { isSyncing = false; }, 45000);
+        syncWatchdogTimer = setTimeout(() => { isSyncing = false; }, 35000);
 
-        // Pertahankan identitas Kios 1-5 dari localStorage
-        let kioskId = "Kiosk " + (localStorage.getItem("stp2k_kiosk_number") || "1");
+        const kioskId = "Kiosk " + (localStorage.getItem("stp2k_kiosk_number") || "1");
+        const payloadItems = batchSlice.map(item => ({
+            id: item.id,
+            nis: String(item.nis).trim(),
+            waktu: item.waktu,
+            tanggal: item.tanggal
+        }));
+
+        // Batas tunggu 15 detik agar jaringan putus tidak menggantung
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
         fetch(API_URL, {
             method: "POST",
-            redirect: "follow", // Wajib untuk Google Apps Script Web App
+            redirect: "follow",
+            signal: controller.signal,
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({ 
-                action: "prosesScanHadirSatuSaja",
-                nis: String(dataKirim.nis).trim(), 
-                waktu: dataKirim.waktu, 
-                tanggal: dataKirim.tanggal,
+                action: "prosesScanHadirBatch",
+                items: payloadItems,
                 kioskId: kioskId 
             })
         })
         .then(res => {
+            clearTimeout(timeoutId);
             if (!res.ok) throw new Error("HTTP Error " + res.status);
             return res.json();
         })
         .then(res => {
-            const msg = (res.message || "").toLowerCase();
-            // Hapus antrean jika sukses ATAU ditolak secara logika bisnis (anti-clogging)
-            const bolehHapus = res.success || 
-                               msg.includes('sudah melakukan presensi') || 
-                               msg.includes('tidak ditemukan') || 
-                               msg.includes('belum saatnya pulang') || 
-                               msg.includes('ditolak') || 
-                               msg.includes('libur');
-
-            if (bolehHapus) {
-                if (!res.success) console.warn(`[Auto-Clear] Sinkronisasi Di-Skip: ${res.message}`);
-                const tx = db.transaction(["scans"], "readwrite");
-                tx.objectStore("scans").delete(dataKirim.id); 
-                tx.oncomplete = () => {
-                    document.getElementById('badgeAntrean').innerText = dataArray.length - (currentIndex + 1);
-                    setTimeout(() => kirimDataSatuPerSatu(dataArray, currentIndex + 1, totalData, isSilent), 250); 
-                };
-            } else {
-                // Jika error asli server/kuota, lempar ke mode Retry
-                throw new Error(res.message || "Gagal diproses server"); 
+            if (!res || !res.success || !Array.isArray(res.processedIds)) {
+                throw new Error((res && res.message) || "Respon server tidak valid");
             }
+
+            // TRANSACTIONAL DELETE: Hapus di IndexedDB HANYA untuk ID yang sudah dikonfirmasi server
+            const tx = db.transaction(["scans"], "readwrite");
+            const store = tx.objectStore("scans");
+            res.processedIds.forEach(confirmedId => store.delete(confirmedId));
+
+            tx.oncomplete = () => {
+                updateBadgeAntrean();
+                document.getElementById('badgeAntrean').innerText = sisaSetelahPaket;
+                setTimeout(() => kirimDataMicroBatch(dataArray, currentIndex + batchSlice.length, totalData, isSilent), 300);
+            };
+            tx.onerror = () => {
+                throw new Error("Gagal memperbarui checkpoint IndexedDB lokal");
+            };
         })
         .catch(err => {
-            // 2. PINTU KELUAR GAGAL: Matikan timer pengaman & buka kunci isSyncing
+            clearTimeout(timeoutId);
             clearTimeout(syncWatchdogTimer);
             isSyncing = false; 
             updateBadgeAntrean();
             
             document.getElementById('syncIcon').className = 'fas fa-exclamation-triangle text-danger fa-lg spin-icon';
             document.getElementById('syncMonitor').style.borderLeftColor = '#dc3545';
-            document.getElementById('syncProgressText').innerText = `Koneksi Terputus!`;
+            document.getElementById('syncProgressText').innerText = `Koneksi Terputus! (${totalData - currentIndex} Data Aman di PC)`;
             
-            let pesanGagal = err.message || "Gagal menghubungi Server.";
-            document.getElementById('syncDetailText').innerHTML = `<span class="text-danger fw-bold">${pesanGagal}</span> <br> Retrying...`;
+            const pesanGagal = (err.name === 'AbortError')
+                ? "Jaringan lambat / internet terputus (Timeout 15 detik)."
+                : (err.message || "Gagal menghubungi Server.");
             
             let countdown = 10;
-            const retryInterval = setInterval(() => {
+            document.getElementById('syncDetailText').innerHTML = `<span class="text-danger fw-bold">${pesanGagal}</span> <br> Lanjut otomatis dalam ${countdown} detik...`;
+            
+            clearInterval(syncRetryTimer);
+            syncRetryTimer = setInterval(() => {
                 countdown--;
-                document.getElementById('syncDetailText').innerHTML = `<span class="text-danger fw-bold">${pesanGagal}</span> <br> Mencoba ulang dalam ${countdown} detik...`;
-                if(countdown <= 0) {
-                    clearInterval(retryInterval);
-                    mulaiSinkronisasiKeServer(true); // Coba ulang senyap
+                document.getElementById('syncDetailText').innerHTML = `<span class="text-danger fw-bold">${pesanGagal}</span> <br> Lanjut otomatis dalam ${countdown} detik...`;
+                if (countdown <= 0) {
+                    clearInterval(syncRetryTimer);
+                    mulaiSinkronisasiKeServer(true);
                 }
             }, 1000);
         });
@@ -759,13 +819,15 @@ function clearAntreanLokal() {
             
             const tx = db.transaction(["scans"], "readwrite");
             const store = tx.objectStore("scans");
-            const clearRequest = store.clear(); // Bersihkan IndexedDB seketika
+            const clearRequest = store.clear();
 
             clearRequest.onsuccess = function() {
-                updateBadgeAntrean(); // Reset angka badge ke 0
-                isSyncing = false;    // Hentikan state sinkronisasi jika sedang berjalan
-                document.getElementById('syncMonitor').classList.add('d-none'); // Sembunyikan panel monitor
-                Swal.fire('Terhapus!', 'Ribuan data antrean lama berhasil dikosongkan. Mesin siap digunakan normal.', 'success');
+                clearInterval(syncRetryTimer);
+                clearTimeout(syncWatchdogTimer);
+                isSyncing = false;
+                updateBadgeAntrean();
+                document.getElementById('syncMonitor').classList.add('d-none');
+                Swal.fire('Terhapus!', 'Antrean lokal berhasil dikosongkan. Mesin siap digunakan normal.', 'success');
             };
             
             clearRequest.onerror = function() {
@@ -778,7 +840,22 @@ function clearAntreanLokal() {
     function updateBadgeAntrean() {
         if(!db) return;
         const countReq = db.transaction(["scans"], "readonly").objectStore("scans").count();
-        countReq.onsuccess = function() { document.getElementById('badgeAntrean').innerText = countReq.result; }
+        countReq.onsuccess = function() {
+            const sisa = countReq.result;
+            const badgeMenu = document.getElementById('badgeAntrean');
+            if (badgeMenu) badgeMenu.innerText = sisa;
+
+            const topBadge = document.getElementById('syncStatusBadge');
+            if (topBadge) {
+                if (sisa === 0) {
+                    topBadge.className = 'badge bg-success p-2 me-1';
+                    topBadge.innerHTML = `<i class="fas fa-check-circle me-1"></i> Aman Dimatikan (0)`;
+                } else {
+                    topBadge.className = 'badge bg-warning text-dark p-2 me-1';
+                    topBadge.innerHTML = `<i class="fas fa-clock me-1"></i> Antrean: ${sisa} (Jangan Matikan PC)`;
+                }
+            }
+        }
     }
     
     function hitungTotalPresensiLokal(isScan = false) {
