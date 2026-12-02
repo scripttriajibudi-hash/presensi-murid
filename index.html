@@ -20,43 +20,49 @@
       --green-hud: #22c55e;
     }
 
+    * { box-sizing: border-box; }
+
     body {
-      background: radial-gradient(circle at 20% 20%, #0e2747 0%, #061121 65%, #030914 100%);
+      background: radial-gradient(circle at 22% 20%, #0e2849 0%, #061121 62%, #030914 100%);
       color: #ffffff;
       height: 100vh;
+      margin: 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
-    /* --- HEADER CYBER-SCHOOL --- */
+    /* --- 1. HEADER CYBER-SCHOOL --- */
     .header-bar {
-      background: linear-gradient(90deg, #071529 0%, #0d2342 50%, #071529 100%);
+      height: 72px;
+      background: linear-gradient(90deg, #061326 0%, #0c2240 50%, #061326 100%);
       color: #ffffff;
-      padding: 12px 28px;
+      padding: 10px 28px;
       border-bottom: 1.5px solid rgba(0, 229, 255, 0.35);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
       z-index: 20;
+      flex-shrink: 0;
     }
     .header-title {
-      font-size: 1.45rem;
+      font-size: 1.48rem;
       font-weight: 800;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       color: #ffffff;
+      line-height: 1.15;
       text-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
     }
     .header-subtitle {
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       font-weight: 700;
       letter-spacing: 1.2px;
       color: #38bdf8;
     }
     .date-display {
-      font-size: 0.88rem;
-      color: #7dd3fc;
+      font-size: 0.84rem;
+      color: #bae6fd;
       font-weight: 600;
-      margin-bottom: 1px;
+      margin-bottom: 2px;
     }
     .clock-display {
       font-size: 1.55rem !important;
@@ -67,36 +73,65 @@
       text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
     }
 
-    /* Pill Status Badges (Tetap ter-styling meski class diubah oleh JS) */
+    /* Pill Status Badges */
     #dbStatusBadge, #syncStatusBadge, #deviceStatusBadge {
       border-radius: 50px !important;
-      padding: 8px 14px !important;
-      font-size: 0.8rem !important;
+      padding: 8px 15px !important;
+      font-size: 0.78rem !important;
       font-weight: 700 !important;
-      letter-spacing: 0.3px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 0 12px rgba(0, 229, 255, 0.2);
+      letter-spacing: 0.4px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.22);
       transition: all 0.25s ease;
     }
 
-    /* --- KAMERA BINGKAI CYBER HUD & WATERMARK LOGO TENGAH --- */
+    /* --- 2. MAIN WORKSPACE GRID (PROPORSI PERSIS DESAIN) --- */
+    .main-kiosk-stage {
+      flex: 1;
+      height: calc(100vh - 72px);
+      padding: 16px 26px 20px 26px;
+      display: grid;
+      grid-template-columns: 1.12fr 0.98fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    /* --- 3. BINGKAI KAMERA CYBER HUD KIRI --- */
     .camera-hud-wrapper {
       position: relative;
       width: 100%;
-      padding: 10px;
+      height: 100%;
+      padding: 12px;
       border-radius: 22px;
-      background: linear-gradient(145deg, rgba(0, 229, 255, 0.22), rgba(11, 29, 54, 0.9));
-      border: 2px solid rgba(0, 229, 255, 0.55);
-      box-shadow: 0 0 30px rgba(0, 229, 255, 0.18), inset 0 0 20px rgba(0, 229, 255, 0.12);
+      background: linear-gradient(145deg, rgba(16, 52, 88, 0.82), rgba(6, 18, 34, 0.95));
+      border: 2px solid rgba(56, 189, 248, 0.48);
+      box-shadow: 0 0 32px rgba(0, 229, 255, 0.18), inset 0 0 24px rgba(0, 229, 255, 0.12);
+      display: flex;
     }
+    /* Aksen Braket Cyber Atas & Bawah Bingkai Kamera */
+    .camera-hud-wrapper::before,
+    .camera-hud-wrapper::after {
+      content: '';
+      position: absolute;
+      left: 18%;
+      right: 18%;
+      height: 6px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #00e5ff, #38bdf8, transparent);
+      border-radius: 4px;
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.7);
+      pointer-events: none;
+    }
+    .camera-hud-wrapper::before { top: -2px; }
+    .camera-hud-wrapper::after { bottom: -2px; }
+
     .camera-box {
-      border-radius: 16px;
+      width: 100%;
+      height: 100%;
+      border-radius: 15px;
       overflow: hidden;
       background: #030914;
       position: relative;
-      border: 2px solid rgba(56, 189, 248, 0.45);
-      aspect-ratio: 4 / 3;
-      max-height: 74vh;
+      border: 2px solid rgba(0, 229, 255, 0.55);
     }
     video {
       width: 100%;
@@ -106,78 +141,64 @@
       display: block;
     }
 
-    /* Watermark Logo SMKN 1 Klaten Transparan di Tengah Kamera */
+    /* Watermark Logo Resmi SMKN 1 Klaten di Tengah Bingkai */
     .camera-center-watermark {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 44%;
-      max-width: 230px;
-      opacity: 0.24;
+      width: 50%;
+      max-width: 270px;
+      opacity: 0.34;
       pointer-events: none;
       z-index: 4;
-      filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.35));
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.45));
     }
 
-    /* Overlay HUD: Garis Laser, Reticle & Live Badge */
+    /* Overlay HUD: Laser Diagonal, Garis Sapu Horizontal, Reticle & Skala Samping */
     .hud-overlay {
       position: absolute;
       inset: 0;
       pointer-events: none;
       z-index: 5;
-      background:
-        linear-gradient(to right, rgba(34, 197, 94, 0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(34, 197, 94, 0.06) 1px, transparent 1px);
-      background-size: 36px 36px;
     }
-    .hud-laser-line {
+    .hud-laser-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .hud-laser-sweep {
       position: absolute;
       left: 0;
       right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, #22c55e, #86efac, #22c55e, transparent);
-      box-shadow: 0 0 14px #22c55e, 0 0 24px rgba(34, 197, 94, 0.8);
-      animation: laserSweep 3.4s ease-in-out infinite;
+      height: 2.5px;
+      background: linear-gradient(90deg, transparent 2%, #22c55e 20%, #bbf7d0 50%, #22c55e 80%, transparent 98%);
+      box-shadow: 0 0 16px #22c55e, 0 0 28px rgba(74, 222, 128, 0.9);
+      animation: laserSweep 3.8s ease-in-out infinite;
     }
     @keyframes laserSweep {
-      0%, 100% { top: 14%; opacity: 0.75; }
-      50% { top: 84%; opacity: 1; }
+      0%, 100% { top: 18%; opacity: 0.7; }
+      50% { top: 82%; opacity: 1; }
     }
-    .hud-reticle {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 120px;
-      height: 120px;
-      transform: translate(-50%, -50%);
-      border: 1.5px dashed rgba(134, 239, 172, 0.55);
-      border-radius: 14px;
-    }
-    .hud-reticle::before, .hud-reticle::after {
-      content: '';
-      position: absolute;
-      background: rgba(134, 239, 172, 0.75);
-    }
-    .hud-reticle::before { top: 50%; left: 32%; right: 32%; height: 1.5px; }
-    .hud-reticle::after { left: 50%; top: 32%; bottom: 32%; width: 1.5px; }
 
     .live-cam-badge {
       position: absolute;
-      top: 14px;
-      right: 14px;
+      top: 16px;
+      right: 16px;
       z-index: 6;
-      background: rgba(6, 24, 18, 0.82);
-      border: 1px solid #22c55e;
+      background: rgba(5, 22, 16, 0.85);
+      border: 1.5px solid #22c55e;
       color: #86efac;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 800;
-      letter-spacing: 0.8px;
-      padding: 5px 11px;
+      letter-spacing: 0.9px;
+      padding: 5px 12px;
       border-radius: 6px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.35);
       pointer-events: none;
     }
     .live-dot {
@@ -200,81 +221,120 @@
       z-index: 10;
     }
 
-    /* --- KARTU SCAN KANAN & ROBOT WAYANG SPDS-ONE --- */
+    /* --- 4. PANEL SCAN KANAN & MASKOT WAYANG SPDS-ONE --- */
     .scan-panel-card {
       position: relative;
-      background: linear-gradient(160deg, #0d2240 0%, #08162b 60%, #0b1f3a 100%);
-      border: 2px solid rgba(0, 229, 255, 0.45);
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(165deg, #0e2444 0%, #08172e 55%, #0b203d 100%);
+      border: 2px solid rgba(0, 229, 255, 0.48);
       border-radius: 24px;
-      padding: 24px 28px 22px 28px;
-      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.55), inset 0 0 25px rgba(0, 229, 255, 0.08);
+      padding: 18px 26px 18px 26px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.55), inset 0 0 28px rgba(0, 229, 255, 0.09);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
-    /* Area Atas Kartu: Balon Komentar Teks Berjalan + Robot SPDS-One */
-    .spds-hero-row {
-      display: flex;
+    /* Zona Atas Kartu: Kiri (Balon Komentar + Judul Scan), Kanan (Robot SPDS-One Besar) */
+    .spds-top-grid {
+      display: grid;
+      grid-template-columns: 1fr 195px;
+      gap: 10px;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 10px;
     }
+    .spds-left-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Kolom Komentar Teks Berjalan Robot */
     .speech-bubble-spds {
       position: relative;
-      flex: 1;
       background: #ffffff;
       color: #061325;
       border: 2.5px solid #00e5ff;
       border-radius: 16px;
-      padding: 8px 12px;
-      box-shadow: 0 6px 18px rgba(0, 229, 255, 0.28);
-      overflow: hidden;
+      padding: 10px 14px;
+      box-shadow: 0 6px 20px rgba(0, 229, 255, 0.32);
     }
     .speech-bubble-spds::after {
       content: '';
       position: absolute;
-      right: -11px;
-      top: 50%;
+      right: -12px;
+      top: 52%;
       transform: translateY(-50%);
-      border-width: 9px 0 9px 11px;
+      border-width: 9px 0 9px 12px;
       border-style: solid;
       border-color: transparent transparent transparent #00e5ff;
     }
     .speech-marquee {
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 800;
       color: #061325;
       letter-spacing: 0.2px;
       display: block;
     }
 
-    /* Animasi Maskot Robot Wayang SPDS-One */
+    /* Judul Scan + Ikon QR Cyan */
+    .scan-title-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-left: 4px;
+    }
+    .qr-hud-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      border: 2px solid #00e5ff;
+      background: rgba(0, 229, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #67e8f9;
+      font-size: 2rem;
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.3);
+      flex-shrink: 0;
+    }
+    .scan-instruction-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 229, 255, 0.35);
+      line-height: 1.22;
+      margin: 0;
+    }
+
+    /* Wadah Maskot Robot Wayang SPDS-One */
     .spds-bot-container {
       display: flex;
       flex-direction: column;
       align-items: center;
-      flex-shrink: 0;
-      width: 148px;
+      justify-content: center;
+      margin-top: -8px;
     }
     .spds-svg-float {
       animation: botFloat 3s ease-in-out infinite;
-      filter: drop-shadow(0 6px 14px rgba(0, 229, 255, 0.35));
+      filter: drop-shadow(0 8px 16px rgba(0, 229, 255, 0.38));
     }
     @keyframes botFloat {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-5px); }
     }
-    /* Tangan Kanan Robot Melambai */
+    /* Animasi Tangan Robot Melambai */
     .spds-waving-arm {
-      transform-origin: 118px 86px;
-      animation: waveArm 1.3s ease-in-out infinite;
+      transform-origin: 132px 102px;
+      animation: waveArm 1.25s ease-in-out infinite;
     }
     @keyframes waveArm {
-      0%, 100% { transform: rotate(-12deg); }
+      0%, 100% { transform: rotate(-14deg); }
       50% { transform: rotate(18deg); }
     }
-    /* Mata Kanan Robot Mengedip */
+    /* Animasi Mata Kanan Robot Mengedip */
     .spds-wink-eye {
-      transform-origin: 92px 62px;
+      transform-origin: 105px 72px;
       animation: winkEye 3.6s infinite;
     }
     @keyframes winkEye {
@@ -283,56 +343,71 @@
     }
 
     .spds-nameplate {
-      background: linear-gradient(90deg, #07162b, #102a52, #07162b);
-      border: 1.5px solid #fbbf24;
+      background: linear-gradient(90deg, #07162b, #12315e, #07162b);
+      border: 2px solid #fbbf24;
       color: #fde047;
       font-weight: 800;
-      font-size: 0.85rem;
-      padding: 2px 14px;
+      font-size: 0.95rem;
+      padding: 2px 18px;
       border-radius: 50px;
       letter-spacing: 0.8px;
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.4);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
       margin-top: -4px;
     }
     .spds-acronym {
-      font-size: 0.62rem;
+      font-size: 0.63rem;
       font-weight: 700;
-      color: #7dd3fc;
-      letter-spacing: 0.5px;
+      color: #bae6fd;
+      letter-spacing: 0.4px;
       text-align: center;
-      margin-top: 3px;
+      margin-top: 4px;
       text-transform: uppercase;
+      white-space: nowrap;
     }
 
-    /* Judul Scan Kontras Tinggi */
-    .scan-instruction-title {
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: #ffffff;
-      text-shadow: 0 2px 10px rgba(0, 229, 255, 0.3);
-      line-height: 1.25;
-    }
-
-    /* Input Barcode Neon High Contrast */
+    /* --- 5. KOLOM INPUT SCAN NEON DENGAN WAVEFORM & BARCODE --- */
     .scan-input-shell {
       position: relative;
-      border-radius: 16px;
+      height: 86px;
+      border-radius: 18px;
       padding: 4px;
       background: linear-gradient(90deg, #00e5ff, #38bdf8, #00e5ff);
-      box-shadow: 0 0 24px rgba(0, 229, 255, 0.4);
-      margin-bottom: 12px;
+      box-shadow: 0 0 28px rgba(0, 229, 255, 0.45);
+      display: flex;
+      align-items: center;
+    }
+    .scan-input-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, #08203e 0%, #041122 100%);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      overflow: hidden;
+    }
+    .scan-deco-left, .scan-deco-right {
+      pointer-events: none;
+      flex-shrink: 0;
+      z-index: 2;
+      opacity: 0.9;
     }
     .input-barcode {
-      font-size: 2.1rem !important;
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      font-size: 2.25rem !important;
       font-weight: 900 !important;
       text-align: center;
-      padding: 14px 18px !important;
-      border-radius: 13px !important;
-      letter-spacing: 5px;
-      background-color: #051326 !important;
-      color: #ffffff !important;
+      letter-spacing: 6px;
+      background: transparent !important;
+      color: #a5f3fc !important;
       border: none !important;
-      box-shadow: inset 0 0 18px rgba(0, 229, 255, 0.25) !important;
+      box-shadow: none !important;
+      text-shadow: 0 0 14px rgba(0, 229, 255, 0.65);
     }
     .input-barcode::placeholder {
       color: #67e8f9 !important;
@@ -340,10 +415,8 @@
     }
     .input-barcode:focus {
       outline: none !important;
-      background-color: #071a33 !important;
-      box-shadow: inset 0 0 24px rgba(0, 229, 255, 0.45) !important;
+      color: #ffffff !important;
     }
-    /* Hilangkan panah naik-turun input number agar bersih */
     input[type=number]::-webkit-inner-spin-button,
     input[type=number]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -351,60 +424,52 @@
     }
     input[type=number] { -moz-appearance: textfield; }
 
-    /* Statistik & Lencana Gamifikasi */
+    /* --- 6. COUNTER & 3 PERISAI GAMIFIKASI --- */
     .counter-text-highcontrast {
-      color: #f1f5f9;
-      font-size: 1rem;
+      color: #f8fafc;
+      font-size: 1.05rem;
       font-weight: 700;
+      letter-spacing: 0.3px;
     }
     #countLokalDisplay {
       color: #fde047 !important;
-      font-size: 1.35rem !important;
+      font-size: 1.45rem !important;
       font-weight: 900;
-      text-shadow: 0 0 10px rgba(253, 224, 71, 0.45);
+      text-shadow: 0 0 12px rgba(253, 224, 71, 0.55);
     }
-    .gamification-badges {
+    .gamification-shields {
       display: flex;
       justify-content: center;
-      gap: 12px;
-      margin: 8px 0 10px 0;
-    }
-    .g-badge {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 1.05rem;
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      gap: 16px;
+      margin: 4px 0;
     }
-    .g-badge-gold { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fef08a; border-color: #fde047; }
-    .g-badge-emerald { background: linear-gradient(135deg, #10b981, #047857); color: #d1fae5; border-color: #6ee7b7; }
-    .g-badge-sapphire { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #dbeafe; border-color: #93c5fd; }
+    .shield-medal {
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+      transition: transform 0.25s ease;
+    }
+    .shield-medal:hover { transform: scale(1.08); }
 
     #folderStatusBadge {
       border-radius: 50px !important;
       padding: 6px 14px !important;
-      font-size: 0.78rem !important;
+      font-size: 0.76rem !important;
       font-weight: 700;
       border: 1px solid rgba(255, 255, 255, 0.25);
     }
 
-    /* --- EFEK KHUSUS PERINGATAN WAJAH TERLIHAT DI KAMERA --- */
+    /* --- 7. EFEK KHUSUS PERINGATAN WAJAH TERLIHAT DI KAMERA --- */
     .face-alert-spotlight {
       position: relative;
-      background: linear-gradient(90deg, #00e5ff 0%, #38bdf8 50%, #00e5ff 100%);
-      background-size: 200% auto;
+      background: linear-gradient(90deg, #06b6d4 0%, #22d3ee 50%, #06b6d4 100%);
       color: #04101e !important;
       border: 2px solid #ffffff;
       border-radius: 14px;
-      padding: 11px 14px;
-      font-size: 0.9rem;
+      padding: 12px 16px;
+      font-size: 0.92rem;
       font-weight: 800;
       text-align: center;
-      box-shadow: 0 0 20px rgba(0, 229, 255, 0.55);
+      box-shadow: 0 0 22px rgba(0, 229, 255, 0.55);
       animation: spotlightPulse 2.4s ease-in-out infinite;
     }
     @keyframes spotlightPulse {
@@ -421,26 +486,27 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: #04101e;
-      color: #fde047;
+      background: #fde047;
+      color: #04101e;
+      border: 1.5px solid #04101e;
       width: 26px;
       height: 26px;
-      border-radius: 50%;
-      margin-right: 6px;
+      border-radius: 6px;
+      margin-right: 8px;
       animation: iconPop 1.4s ease-in-out infinite;
     }
     @keyframes iconPop {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.18); }
+      50% { transform: scale(1.16); }
     }
 
     /* V20.1: CSS Panel Monitor Latar Belakang */
     .sync-monitor { 
-        position: fixed; bottom: 20px; left: 20px; background: rgba(7, 21, 41, 0.96); 
-        color: #fff; padding: 12px 20px; border-radius: 12px; z-index: 9999; 
-        box-shadow: 0 10px 25px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 15px; 
-        border-left: 5px solid #f59e0b; font-family: monospace; font-size: 1.05rem;
-        transition: all 0.3s ease;
+      position: fixed; bottom: 20px; left: 20px; background: rgba(7, 21, 41, 0.96); 
+      color: #fff; padding: 12px 20px; border-radius: 12px; z-index: 9999; 
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 15px; 
+      border-left: 5px solid #f59e0b; font-family: monospace; font-size: 1.05rem;
+      transition: all 0.3s ease;
     }
     .spin-icon { animation: spin 1.5s linear infinite; }
     @keyframes spin { 100% { transform: rotate(360deg); } }
@@ -449,15 +515,13 @@
 <body>
 
   <div class="header-bar d-flex justify-content-between align-items-center">
-    <div class="d-flex align-items-center">
-      <div>
-        <h4 class="mb-0 header-title text-uppercase">Anjungan Presensi Murid</h4>
-        <div class="header-subtitle text-uppercase">SMK Negeri 1 Klaten</div>
-      </div>
+    <div>
+      <h4 class="mb-0 header-title text-uppercase">Anjungan Presensi Murid</h4>
+      <div class="header-subtitle text-uppercase">SMK Negeri 1 Klaten</div>
     </div>
     
     <div class="d-flex gap-2 align-items-center">
-      <div class="text-end me-2 pe-2 border-end border-info border-opacity-25">
+      <div class="text-end me-2 pe-3 border-end border-info border-opacity-25">
         <div id="realtimeDate" class="date-display">Memuat Tanggal...</div>
         <div id="realtimeClock" class="clock-display">00:00:00</div>
       </div>
@@ -475,183 +539,242 @@
     </div>
   </div>
 
-  <!-- PANCAKODING: RUNNING TEXT ATAS (NILAI BAKU) -->
-  <div class="marquee-top">
-    <marquee behavior="scroll" direction="left" scrollamount="6">
-      <i class="fas fa-balance-scale me-2"></i> Tetap Semangat, Aku tahu kamu capek, yakin kok, kamu bisa, mari Semangat ^_^ --- Core Value Integritas : jujur, disiplin, peduli, mandiri, tanggung jawab, kerja keras, sederhana, berani, dan adil. <i class="fas fa-balance-scale ms-2"></i>
-    </marquee>
-  </div>
-  <div class="container-fluid flex-grow-1 d-flex align-items-center justify-content-center p-4">
-    <div class="row w-100 max-w-1200">
+  <!-- WORKSPACE UTAMA 2 KOLOM PROPORSIONAL -->
+  <div class="main-kiosk-stage">
+    
+    <!-- KOLOM KIRI: BINGKAI KAMERA CYBER HUD + WATERMARK LOGO SMKN 1 KLATEN -->
+    <div class="camera-hud-wrapper">
+      <div class="camera-box">
+        <video id="videoElement" autoplay playsinline></video>
+
+        <!-- Watermark Transparan Logo Resmi SMKN 1 Klaten di Tengah Bingkai -->
+        <svg class="camera-center-watermark" viewBox="0 0 220 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Perisai Biru & Lis Emas -->
+          <path d="M14,36 Q110,6 206,36 L181,203 Q110,247 110,251 Q110,247 39,203 Z" fill="#182ce0" stroke="#facc15" stroke-width="5.5"/>
+          <path d="M24,44 Q110,17 196,44 L173,196 Q110,235 110,239 Q110,235 47,196 Z" fill="none" stroke="#facc15" stroke-width="3.5"/>
+          <!-- Teks SMK (Merah) & NEGERI 1 (Kuning) -->
+          <text x="110" y="75" text-anchor="middle" fill="#ef4444" stroke="#111827" stroke-width="1.2" font-family="Arial Black, sans-serif" font-weight="900" font-size="38" letter-spacing="2">SMK</text>
+          <text x="110" y="97" text-anchor="middle" fill="#fde047" font-family="Arial, sans-serif" font-weight="900" font-size="18.5" letter-spacing="1.5">NEGERI 1</text>
+          <!-- Nyala Api & Buku Terbuka -->
+          <path d="M110,103 C117,110 115,118 108,122 C104,116 105,109 110,103 Z" fill="#ffffff"/>
+          <path d="M72,126 Q91,122 110,129 Q129,122 148,126 L144,157 Q127,152 110,159 Q93,152 76,157 Z" fill="none" stroke="#ffffff" stroke-width="3.8"/>
+          <line x1="110" y1="129" x2="110" y2="159" stroke="#ffffff" stroke-width="3"/>
+          <!-- Labu Ukur & Padi Kapas -->
+          <circle cx="110" cy="179" r="10.5" fill="#ffffff"/>
+          <rect x="106" y="163" width="8" height="10" fill="#ffffff"/>
+          <path d="M72,148 C62,168 72,193 106,207" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-dasharray="6,4"/>
+          <path d="M148,148 C158,168 148,193 114,207" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-dasharray="6,4"/>
+          <!-- Teks KLATEN (Kuning) -->
+          <text x="110" y="226" text-anchor="middle" fill="#fde047" font-family="Arial, sans-serif" font-weight="900" font-size="17" letter-spacing="3.5">KLATEN</text>
+        </svg>
+
+        <!-- HUD Laser Diagonal, Reticle Bidik Tengah & Skala Kanan -->
+        <div class="hud-overlay">
+          <svg class="hud-laser-svg" viewBox="0 0 800 600" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="greenBeam" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#4ade80" stop-opacity="0.15"/>
+                <stop offset="50%" stop-color="#4ade80" stop-opacity="0.65"/>
+                <stop offset="100%" stop-color="#4ade80" stop-opacity="0.15"/>
+              </linearGradient>
+            </defs>
+            <!-- Sinar Laser Diagonal X -->
+            <line x1="0" y1="0" x2="800" y2="600" stroke="url(#greenBeam)" stroke-width="2"/>
+            <line x1="800" y1="0" x2="0" y2="600" stroke="url(#greenBeam)" stroke-width="2"/>
+            <!-- Siku Bidik Tengah (Reticle) -->
+            <path d="M350,275 L350,255 L370,255 M430,255 L450,255 L450,275 M350,325 L350,345 L370,345 M430,345 L450,345 L450,325" fill="none" stroke="#bbf7d0" stroke-width="2" opacity="0.75"/>
+            <line x1="386" y1="300" x2="414" y2="300" stroke="#bbf7d0" stroke-width="1.5" opacity="0.75"/>
+            <line x1="400" y1="286" x2="400" y2="314" stroke="#bbf7d0" stroke-width="1.5" opacity="0.75"/>
+            <!-- Garis Skala Kalibrasi Samping Kanan -->
+            <g stroke="#bbf7d0" stroke-width="1.5" opacity="0.55">
+              <line x1="765" y1="210" x2="778" y2="210"/><line x1="765" y1="226" x2="778" y2="226"/>
+              <line x1="765" y1="242" x2="778" y2="242"/><line x1="765" y1="258" x2="778" y2="258"/>
+              <line x1="765" y1="274" x2="778" y2="274"/><line x1="760" y1="290" x2="778" y2="290"/>
+              <line x1="765" y1="306" x2="778" y2="306"/><line x1="765" y1="322" x2="778" y2="322"/>
+              <line x1="765" y1="338" x2="778" y2="338"/><line x1="765" y1="354" x2="778" y2="354"/>
+              <line x1="765" y1="370" x2="778" y2="370"/><line x1="765" y1="386" x2="778" y2="386"/>
+            </g>
+          </svg>
+          <div class="hud-laser-sweep"></div>
+        </div>
+
+        <div class="live-cam-badge">
+          <span class="live-dot"></span> LIVE CAMERA ACTIVE
+        </div>
+
+        <div class="watermark-overlay">
+          <div class="d-flex align-items-center bg-dark bg-opacity-75 px-3 py-1 rounded-3 border border-info border-opacity-50">
+            <div class="text-start text-white" style="font-size: 0.75rem; text-shadow: 1px 1px 2px black;">
+              <div id="wmDate" class="fw-bold"></div>
+              <div id="wmTime" class="fw-bold text-warning" style="font-size: 0.9rem;"></div>
+              <div class="fw-semibold text-info">SMK Negeri 1 Klaten</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <canvas id="canvasElement" style="display:none;"></canvas>
+
+    <!-- KOLOM KANAN: KARTU SCAN FUTURISTIK & MASKOT WAYANG SPDS-ONE -->
+    <div class="scan-panel-card">
       
-      <div class="col-md-6 d-flex flex-column align-items-center justify-content-center">
-        <div class="camera-hud-wrapper">
-          <div class="camera-box w-100">
-            <video id="videoElement" autoplay playsinline></video>
+      <!-- ZONA ATAS: Balon Komentar & Judul Scan (Kiri) + Robot SPDS-One Besar (Kanan) -->
+      <div class="spds-top-grid">
+        <div class="spds-left-stack">
+          <!-- Kolom Komentar Teks Berjalan Robot -->
+          <div class="speech-bubble-spds">
+            <marquee class="speech-marquee" behavior="scroll" direction="left" scrollamount="5">
+              ◄◄ Halo! Aku SPDS-One! Yuk, Scan Kartu QR-mu di sini! ✦ Tetap Semangat, Belajar adalah Investasi Masa Depanmu! ✦ Core Value Integritas: Jujur, Disiplin, Peduli, Mandiri, Tanggung Jawab, Kerja Keras, Sederhana, Berani, dan Adil ◄◄
+            </marquee>
+          </div>
 
-            <!-- Watermark Transparan Logo Resmi SMKN 1 Klaten di Tengah Bingkai -->
-            <svg class="camera-center-watermark" viewBox="0 0 220 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <!-- Perisai Biru & Lis Emas -->
-              <path d="M12,34 Q110,4 208,34 L182,202 Q110,248 110,252 Q110,248 38,202 Z" fill="#0018d8" stroke="#facc15" stroke-width="5"/>
-              <path d="M22,42 Q110,15 198,42 L174,195 Q110,236 110,240 Q110,236 46,195 Z" fill="none" stroke="#facc15" stroke-width="3.5"/>
-              <!-- Teks SMK (Merah) & NEGERI 1 (Kuning) -->
-              <text x="110" y="72" text-anchor="middle" fill="#ef4444" stroke="#000" stroke-width="1" font-family="Arial Black, sans-serif" font-weight="900" font-size="36" letter-spacing="2">SMK</text>
-              <text x="110" y="94" text-anchor="middle" fill="#fde047" font-family="Arial, sans-serif" font-weight="900" font-size="18" letter-spacing="1.5">NEGERI 1</text>
-              <!-- Nyala Api & Buku Terbuka -->
-              <path d="M110,101 C116,108 114,116 108,120 C105,114 106,107 110,101 Z" fill="#ffffff"/>
-              <path d="M74,124 Q92,120 110,127 Q128,120 146,124 L142,154 Q126,149 110,156 Q94,149 78,154 Z" fill="none" stroke="#ffffff" stroke-width="3.5"/>
-              <line x1="110" y1="127" x2="110" y2="156" stroke="#ffffff" stroke-width="3"/>
-              <!-- Labu Ukur / Roda & Padi Kapas -->
-              <circle cx="110" cy="176" r="10" fill="#ffffff"/>
-              <rect x="106" y="160" width="8" height="10" fill="#ffffff"/>
-              <path d="M74,146 C64,166 74,190 106,204" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="6,4"/>
-              <path d="M146,146 C156,166 146,190 114,204" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="6,4"/>
-              <!-- Teks KLATEN (Kuning) -->
-              <text x="110" y="223" text-anchor="middle" fill="#fde047" font-family="Arial, sans-serif" font-weight="900" font-size="16" letter-spacing="3">KLATEN</text>
-            </svg>
-
-            <!-- HUD Laser & Reticle -->
-            <div class="hud-overlay">
-              <div class="hud-laser-line"></div>
-              <div class="hud-reticle"></div>
+          <!-- Judul Scan Sejajar di Samping Robot -->
+          <div class="scan-title-row">
+            <div class="qr-hud-icon">
+              <i class="fas fa-qrcode"></i>
             </div>
-
-            <div class="live-cam-badge">
-              <span class="live-dot"></span> LIVE CAMERA ACTIVE
-            </div>
-
-            <div class="watermark-overlay">
-               <div class="d-flex align-items-center bg-dark bg-opacity-75 px-3 py-2 rounded-3 border border-info border-opacity-50">
-                   <div class="text-start text-white" style="font-size: 0.75rem; text-shadow: 1px 1px 2px black;">
-                       <div id="wmDate" class="fw-bold"></div>
-                       <div id="wmTime" class="fw-bold text-warning" style="font-size: 0.9rem;"></div>
-                       <div class="fw-semibold text-info">SMK Negeri 1 Klaten</div>
-                   </div>
-               </div>
-            </div>
+            <h2 class="scan-instruction-title">Silakan Scan Kartu<br>QR PRESENSI Anda</h2>
           </div>
         </div>
-        <canvas id="canvasElement" style="display:none;"></canvas>
-      </div>
 
-      <div class="col-md-6 d-flex flex-column align-items-center justify-content-center">
-        <div class="scan-panel-card w-100">
-          
-          <!-- Baris Maskot SPDS-One Wayang & Kolom Komentar Teks Berjalan -->
-          <div class="spds-hero-row">
-            <div class="speech-bubble-spds">
-              <marquee class="speech-marquee" behavior="scroll" direction="left" scrollamount="5">
-                ◄◄ Halo! Aku SPDS-One! Yuk, Scan Kartu QR-mu di sini! ✦ Tetap Semangat, Aku tahu kamu capek, yakin kok kamu bisa! ✦ Core Value Integritas: Jujur, Disiplin, Peduli, Mandiri, Tanggung Jawab, Kerja Keras, Sederhana, Berani, dan Adil ◄◄
-              </marquee>
-            </div>
+        <!-- Maskot Robot Wayang SPDS-One (Tangan Melambai + Mata Mengedip + Mahkota & Praba Wayang) -->
+        <div class="spds-bot-container">
+          <svg class="spds-svg-float" width="182" height="156" viewBox="0 0 180 155" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="goldWayang" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="45%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+              <linearGradient id="armorBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#1d4ed8"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+            </defs>
 
-            <div class="spds-bot-container">
-              <!-- SVG Robot Cyber-Wayang SPDS-One (Tangan Melambai + Mata Mengedip + Praba Emas) -->
-              <svg class="spds-svg-float" width="136" height="118" viewBox="0 0 160 135" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="goldWayang" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#fde047"/>
-                    <stop offset="50%" stop-color="#f59e0b"/>
-                    <stop offset="100%" stop-color="#b45309"/>
-                  </linearGradient>
-                  <linearGradient id="armorBlue" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#1e40af"/>
-                    <stop offset="100%" stop-color="#0f172a"/>
-                  </linearGradient>
-                </defs>
+            <!-- Sayap Praba Wayang Emas di Belakang Bahu -->
+            <path d="M52,84 C18,60 12,84 32,98 C16,104 20,120 48,112 Z" fill="url(#goldWayang)" stroke="#fef08a" stroke-width="1.2"/>
+            <path d="M128,84 C162,60 168,84 148,98 C164,104 160,120 132,112 Z" fill="url(#goldWayang)" stroke="#fef08a" stroke-width="1.2"/>
 
-                <!-- Sayap Praba Wayang Emas di Belakang Bahu -->
-                <path d="M46,72 C18,52 12,72 28,84 C14,88 18,102 42,96 Z" fill="url(#goldWayang)" stroke="#fef08a" stroke-width="1"/>
-                <path d="M114,72 C142,52 148,72 132,84 C146,88 142,102 118,96 Z" fill="url(#goldWayang)" stroke="#fef08a" stroke-width="1"/>
+            <!-- Sumping Wayang (Hiasan Telinga Emas) & Earphone Cyber -->
+            <path d="M46,54 C32,42 32,68 46,75" fill="none" stroke="url(#goldWayang)" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M134,54 C148,42 148,68 134,75" fill="none" stroke="url(#goldWayang)" stroke-width="4.5" stroke-linecap="round"/>
+            <rect x="42" y="58" width="10" height="26" rx="5" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
+            <rect x="128" y="58" width="10" height="26" rx="5" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
 
-                <!-- Sumping (Hiasan Telinga Wayang) & Earphone Cyber -->
-                <path d="M42,46 C30,36 30,58 42,64" fill="none" stroke="url(#goldWayang)" stroke-width="4" stroke-linecap="round"/>
-                <path d="M118,46 C130,36 130,58 118,64" fill="none" stroke="url(#goldWayang)" stroke-width="4" stroke-linecap="round"/>
-                <rect x="38" y="50" width="9" height="22" rx="4" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
-                <rect x="113" y="50" width="9" height="22" rx="4" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
+            <!-- Helm & Mahkota Kuluk Wayang -->
+            <rect x="52" y="40" width="76" height="54" rx="25" fill="#f8fafc" stroke="#38bdf8" stroke-width="2.2"/>
+            <path d="M58,42 Q90,10 122,42 L115,49 Q90,30 65,49 Z" fill="url(#goldWayang)" stroke="#fef08a" stroke-width="1.5"/>
+            <polygon points="90,11 96,26 84,26" fill="#fde047"/>
+            <circle cx="90" cy="31" r="4" fill="#ef4444" stroke="#fde047" stroke-width="1"/>
 
-                <!-- Helm & Mahkota Irah-irahan Wayang -->
-                <rect x="46" y="34" width="68" height="48" rx="22" fill="#f8fafc" stroke="#38bdf8" stroke-width="2"/>
-                <path d="M52,36 Q80,10 108,36 L102,42 Q80,26 58,42 Z" fill="url(#goldWayang)" stroke="#fef08a" stroke-width="1.2"/>
-                <polygon points="80,12 85,24 75,24" fill="#fde047"/>
+            <!-- Layar Wajah Visor & Mata Mengedip -->
+            <rect x="60" y="52" width="60" height="34" rx="15" fill="#061224" stroke="#00e5ff" stroke-width="1.8"/>
+            <ellipse cx="77" cy="69" rx="6" ry="7.2" fill="#00f5d4"/>
+            <g class="spds-wink-eye">
+              <path d="M109,63 L99,69 L109,75" fill="none" stroke="#00f5d4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <path d="M84,76 Q90,82 96,76" fill="none" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round"/>
 
-                <!-- Layar Wajah Visor & Mata Mengedip -->
-                <rect x="53" y="45" width="54" height="30" rx="13" fill="#061224" stroke="#00e5ff" stroke-width="1.5"/>
-                <!-- Mata Kiri Bersinar -->
-                <ellipse cx="68" cy="60" rx="5.5" ry="6.5" fill="#00f5d4"/>
-                <!-- Mata Kanan Berkedip Ramah -->
-                <g class="spds-wink-eye">
-                  <path d="M96,55 L88,60 L96,65" fill="none" stroke="#00f5d4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </g>
-                <!-- Senyum -->
-                <path d="M75,66 Q80,71 85,66" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Badan Zirah Batik Emas & Tameng Resmi SMKN 1 Klaten -->
+            <path d="M63,97 L117,97 L111,134 Q90,143 69,134 Z" fill="url(#armorBlue)" stroke="url(#goldWayang)" stroke-width="2.2"/>
+            <path d="M67,106 L81,120 M111,106 L97,120 M69,120 L81,132 M109,120 L97,132" stroke="#fbbf24" stroke-width="1.8" opacity="0.8"/>
+            <path d="M82,102 Q90,98 98,102 L96,118 Q90,124 84,118 Z" fill="#182ce0" stroke="#fde047" stroke-width="1.6"/>
+            <circle cx="90" cy="110" r="2.5" fill="#ffffff"/>
 
-                <!-- Badan Zirah Batik & Logo Perisai SMKN 1 Klaten -->
-                <path d="M56,84 L104,84 L99,116 Q80,124 61,116 Z" fill="url(#armorBlue)" stroke="url(#goldWayang)" stroke-width="2"/>
-                <!-- Garis Motif Batik Parang Emas -->
-                <path d="M60,92 L72,104 M98,92 L86,104 M62,104 L72,114 M96,104 L86,114" stroke="#fbbf24" stroke-width="1.5" opacity="0.75"/>
-                <!-- Tameng Dada SMKN 1 Klaten -->
-                <path d="M73,89 Q80,86 87,89 L85,103 Q80,108 75,103 Z" fill="#0018d8" stroke="#fde047" stroke-width="1.5"/>
-                <circle cx="80" cy="96" r="2.2" fill="#ffffff"/>
+            <!-- Tangan Kiri Memegang Kartu QR -->
+            <path d="M63,102 Q46,106 42,92" fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round"/>
+            <rect x="26" y="72" width="23" height="25" rx="3.5" fill="#ffffff" stroke="#00e5ff" stroke-width="1.8"/>
+            <rect x="30" y="76" width="6" height="6" fill="#0f172a"/>
+            <rect x="39" y="76" width="6" height="6" fill="#0f172a"/>
+            <rect x="30" y="85" width="6" height="6" fill="#0f172a"/>
+            <rect x="39" y="85" width="6" height="6" fill="#0284c7"/>
 
-                <!-- Tangan Kiri Memegang Kartu QR -->
-                <path d="M56,88 Q42,92 38,80" fill="none" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round"/>
-                <rect x="24" y="62" width="20" height="22" rx="3" fill="#ffffff" stroke="#00e5ff" stroke-width="1.5"/>
-                <rect x="28" y="66" width="5" height="5" fill="#0f172a"/>
-                <rect x="35" y="66" width="5" height="5" fill="#0f172a"/>
-                <rect x="28" y="74" width="5" height="5" fill="#0f172a"/>
-                <rect x="35" y="74" width="5" height="5" fill="#0284c7"/>
+            <!-- Tangan Kanan Melambai Aktif -->
+            <g class="spds-waving-arm">
+              <path d="M117,102 Q140,98 149,74" fill="none" stroke="#f8fafc" stroke-width="8.5" stroke-linecap="round"/>
+              <circle cx="150" cy="70" r="6.8" fill="#38bdf8" stroke="#ffffff" stroke-width="1.8"/>
+              <path d="M160,62 Q166,71 160,80" fill="none" stroke="#00e5ff" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M166,65 Q171,71 166,77" fill="none" stroke="#67e8f9" stroke-width="1.8" stroke-linecap="round"/>
+            </g>
+          </svg>
 
-                <!-- Tangan Kanan Melambai Aktif -->
-                <g class="spds-waving-arm">
-                  <path d="M104,88 Q124,84 132,64" fill="none" stroke="#f8fafc" stroke-width="7.5" stroke-linecap="round"/>
-                  <circle cx="133" cy="61" r="6" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/>
-                  <!-- Garis Efek Lambaian -->
-                  <path d="M142,54 Q147,62 142,70" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round"/>
-                </g>
-              </svg>
-
-              <div class="spds-nameplate">SPDS-One</div>
-              <div class="spds-acronym">Sistem Pelayanan Digital Smerusaka</div>
-            </div>
-          </div>
-
-          <!-- Judul Scan -->
-          <div class="d-flex align-items-center justify-content-center gap-2 mb-3">
-            <i class="fas fa-qrcode fa-2x text-info"></i>
-            <h2 class="scan-instruction-title mb-0 text-start">Silakan Scan Kartu<br>QR PRESENSI Anda</h2>
-          </div>
-          
-          <!-- Kolom Input Scan Neon High-Contrast -->
-          <div class="scan-input-shell">
-            <input type="number" class="form-control input-barcode" id="nisInput" placeholder="S C A N   H E R E" autofocus>
-          </div>
-          
-          <!-- Statistik Kehadiran Lokal -->
-          <div class="text-center counter-text-highcontrast">
-            Total Presensi Mesin Hari Ini: <span id="countLokalDisplay">0</span> Murid
-          </div>
-
-          <!-- Lencana Gamifikasi -->
-          <div class="gamification-badges" title="Lencana Kedisiplinan Smerusaka">
-            <div class="g-badge g-badge-gold"><i class="fas fa-user-check"></i></div>
-            <div class="g-badge g-badge-emerald"><i class="fas fa-trophy"></i></div>
-            <div class="g-badge g-badge-sapphire"><i class="fas fa-award"></i></div>
-          </div>
-          
-          <!-- Indikator Folder Aktif -->
-          <div class="text-center mb-3">
-             <span id="folderStatusBadge" class="badge bg-secondary p-2"><i class="fas fa-folder me-1"></i> Folder Foto: Unduh Biasa (Browser)</span>
-          </div>
-
-          <!-- Peringatan Kamera dengan Efek Spotlight Berdenyut -->
-          <div class="face-alert-spotlight">
-            <span class="face-alert-icon"><i class="fas fa-user-shield"></i></span>
-            NOTE : <b>Pastikan wajah terlihat di kamera! Tanpa Jaket! Gunakan QR Presensi Resmi</b>
-          </div>
-
+          <div class="spds-nameplate">SPDS-One</div>
+          <div class="spds-acronym">Sistem Pelayanan Digital Smerusaka</div>
         </div>
       </div>
+      
+      <!-- ZONA TENGAH: INPUT SCAN NEON DENGAN WAVEFORM & BARCODE -->
+      <div class="scan-input-shell">
+        <div class="scan-input-inner">
+          <!-- Dekorasi Gelombang Frekuensi Kiri -->
+          <svg class="scan-deco-left" width="84" height="54" viewBox="0 0 84 54" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="#22d3ee" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="27" x2="80" y2="27" opacity="0.5"/>
+              <line x1="16" y1="22" x2="16" y2="32"/><line x1="22" y1="16" x2="22" y2="38"/>
+              <line x1="28" y1="8" x2="28" y2="46"/><line x1="34" y1="4" x2="34" y2="50"/>
+              <line x1="40" y1="12" x2="40" y2="42"/><line x1="46" y1="18" x2="46" y2="36"/>
+              <line x1="52" y1="23" x2="52" y2="31"/>
+            </g>
+          </svg>
+
+          <input type="number" class="form-control input-barcode" id="nisInput" placeholder="S C A N  H E R E" autofocus>
+
+          <!-- Dekorasi Garis Barcode Kanan -->
+          <svg class="scan-deco-right" width="68" height="44" viewBox="0 0 68 44" xmlns="http://www.w3.org/2000/svg">
+            <g fill="#22d3ee" opacity="0.85">
+              <rect x="4" y="4" width="3" height="36"/><rect x="10" y="4" width="2" height="36"/>
+              <rect x="15" y="4" width="5" height="36"/><rect x="23" y="4" width="2" height="36"/>
+              <rect x="28" y="4" width="4" height="36"/><rect x="35" y="4" width="2" height="36"/>
+              <rect x="40" y="4" width="6" height="36"/><rect x="49" y="4" width="2" height="36"/>
+              <rect x="54" y="4" width="3" height="36"/><rect x="60" y="4" width="4" height="36"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+      
+      <!-- ZONA BAWAH: COUNTER, 3 PERISAI MEDALI & PERINGATAN KAMERA -->
+      <div>
+        <div class="text-center counter-text-highcontrast mb-1">
+          Total Presensi Mesin Hari Ini: <span id="countLokalDisplay">0</span> Murid
+        </div>
+
+        <!-- 3 Perisai Lencana Gamifikasi -->
+        <div class="gamification-shields" title="Lencana Kedisiplinan Smerusaka">
+          <!-- Perisai 1: Emas Profil -->
+          <svg class="shield-medal" width="44" height="48" viewBox="0 0 44 48">
+            <path d="M6,6 L38,6 L35,30 Q22,42 22,43 Q22,42 9,30 Z" fill="#b45309" stroke="#fde047" stroke-width="2.5"/>
+            <circle cx="22" cy="17" r="4.5" fill="#fef08a"/>
+            <path d="M14,29 C14,24 30,24 30,29" fill="#fef08a"/>
+          </svg>
+          <!-- Perisai 2: Hijau Piala Emas -->
+          <svg class="shield-medal" width="44" height="48" viewBox="0 0 44 48">
+            <path d="M6,6 L38,6 L35,30 Q22,42 22,43 Q22,42 9,30 Z" fill="#047857" stroke="#fde047" stroke-width="2.5"/>
+            <path d="M16,13 H28 V20 C28,24 16,24 16,20 Z" fill="#fde047"/>
+            <rect x="20" y="23" width="4" height="5" fill="#fde047"/>
+            <rect x="17" y="28" width="10" height="2.5" fill="#fde047"/>
+          </svg>
+          <!-- Perisai 3: Biru Piala Perak -->
+          <svg class="shield-medal" width="44" height="48" viewBox="0 0 44 48">
+            <path d="M6,6 L38,6 L35,30 Q22,42 22,43 Q22,42 9,30 Z" fill="#1d4ed8" stroke="#cbd5e1" stroke-width="2.5"/>
+            <path d="M16,13 H28 V20 C28,24 16,24 16,20 Z" fill="#e2e8f0"/>
+            <rect x="20" y="23" width="4" height="5" fill="#e2e8f0"/>
+            <rect x="17" y="28" width="10" height="2.5" fill="#e2e8f0"/>
+          </svg>
+        </div>
+        
+        <!-- Indikator Folder Aktif -->
+        <div class="text-center mb-2">
+          <span id="folderStatusBadge" class="badge bg-secondary p-2"><i class="fas fa-folder me-1"></i> Folder Foto: Unduh Biasa (Browser)</span>
+        </div>
+
+        <!-- Peringatan Kamera dengan Efek Spotlight Berdenyut -->
+        <div class="face-alert-spotlight">
+          <span class="face-alert-icon"><i class="fas fa-exclamation-triangle"></i></span>
+          NOTE : <b>Pastikan wajah terlihat di kamera! Tanpa Jaket! Gunakan QR Presensi Resmi</b>
+        </div>
+      </div>
+
     </div>
   </div>
         
