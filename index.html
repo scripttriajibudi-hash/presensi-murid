@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Portal Presensi v.30.5 OK - SMKN 1 Klaten</title>
+  <title>V3.1 Kiosk Presensi Murid - SMKN 1 Klaten</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  
+
   <style>
     :root {
       --bg-deep: #061121;
@@ -74,15 +74,52 @@
     }
 
     /* Pill Status Badges */
-    #dbStatusBadge, #syncStatusBadge, #deviceStatusBadge {
-      border-radius: 50px !important;
-      padding: 8px 15px !important;
-      font-size: 0.78rem !important;
-      font-weight: 700 !important;
-      letter-spacing: 0.4px;
-      border: 1.5px solid rgba(255, 255, 255, 0.28);
-      box-shadow: 0 0 14px rgba(0, 229, 255, 0.22);
+    .pill-status-sync {
+      background: linear-gradient(90deg, rgba(6, 78, 59, 0.9), rgba(16, 185, 129, 0.28));
+      border: 1.5px solid #34d399;
+      color: #ecfdf5;
+      border-radius: 50px;
+      padding: 7px 16px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
       transition: all 0.25s ease;
+    }
+    .pill-status-sync.syncing {
+      border-color: #fbbf24;
+      background: rgba(120, 53, 15, 0.85);
+      color: #fef08a;
+    }
+    .pill-status-sync.offline {
+      border-color: #f87171;
+      background: rgba(127, 29, 29, 0.85);
+      color: #fecaca;
+    }
+
+    .pill-kiosk-lock {
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.92));
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      color: #f8fafc;
+      border-radius: 50px;
+      padding: 7px 16px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.22);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .pill-kiosk-lock.unlocked {
+      border-color: #22c55e;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.35);
     }
 
     /* --- 2. MAIN WORKSPACE GRID --- */
@@ -140,14 +177,13 @@
       display: block;
     }
 
-    /* Watermark Logo Resmi SMKN 1 Klaten di Tengah Bingkai */
     .camera-center-watermark {
       position: absolute;
-      top: 50%;
+      top: 47%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 50%;
-      max-width: 270px;
+      width: 48%;
+      max-width: 260px;
       opacity: 0.34;
       pointer-events: none;
       z-index: 4;
@@ -177,7 +213,7 @@
     }
     @keyframes laserSweep {
       0%, 100% { top: 18%; opacity: 0.7; }
-      50% { top: 82%; opacity: 1; }
+      50% { top: 76%; opacity: 1; }
     }
 
     .live-cam-badge {
@@ -211,12 +247,68 @@
       0%, 100% { opacity: 1; }
       50% { opacity: 0.25; }
     }
-    .watermark-overlay {
+
+    /* Banner Aturan Jadwal Aktif di Bawah Kamera */
+    .camera-rule-banner {
       position: absolute;
-      bottom: 14px;
+      left: 14px;
       right: 14px;
-      pointer-events: none;
+      bottom: 52px;
+      z-index: 9;
+      background: rgba(6, 24, 46, 0.88);
+      backdrop-filter: blur(6px);
+      border: 1.5px solid rgba(56, 189, 248, 0.65);
+      border-radius: 50px;
+      padding: 7px 16px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #e0f2fe;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kiosk-bottom-bar {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 12px;
       z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kiosk-id-tag {
+      background: rgba(4, 15, 30, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #94a3b8;
+      font-family: 'Consolas', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 8px;
+    }
+    .btn-gear-kiosk {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(8, 28, 54, 0.9);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .btn-gear-kiosk:hover {
+      background: #0284c7;
+      color: #ffffff;
+      transform: rotate(45deg);
     }
 
     /* --- 4. PANEL SCAN KANAN & MASKOT SPDS-ONE --- */
@@ -227,33 +319,37 @@
       background: linear-gradient(165deg, #0e2444 0%, #08172e 55%, #0b203d 100%);
       border: 2px solid rgba(0, 229, 255, 0.48);
       border-radius: 24px;
-      padding: 18px 26px 18px 26px;
+      padding: 18px 24px;
       box-shadow: 0 15px 40px rgba(0, 0, 0, 0.55), inset 0 0 28px rgba(0, 229, 255, 0.09);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 10px;
     }
 
     .spds-top-grid {
       display: grid;
-      grid-template-columns: 1fr 195px;
-      gap: 10px;
+      grid-template-columns: 1fr 185px;
+      gap: 12px;
       align-items: center;
     }
     .spds-left-stack {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
+      min-width: 0;
     }
 
+    /* Teks Berjalan Smooth CSS Marquee */
     .speech-bubble-spds {
       position: relative;
       background: #ffffff;
       color: #061325;
       border: 2.5px solid #00e5ff;
       border-radius: 16px;
-      padding: 10px 14px;
+      padding: 9px 14px;
       box-shadow: 0 6px 20px rgba(0, 229, 255, 0.32);
+      overflow: hidden;
     }
     .speech-bubble-spds::after {
       content: '';
@@ -265,23 +361,36 @@
       border-style: solid;
       border-color: transparent transparent transparent #00e5ff;
     }
-    .speech-marquee {
-      font-size: 0.92rem;
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeJadwal 22s linear infinite;
+    }
+    .speech-bubble-spds:hover .marquee-track {
+      animation-play-state: paused;
+    }
+    .speech-marquee-item {
+      font-size: 0.9rem;
       font-weight: 800;
       color: #061325;
       letter-spacing: 0.2px;
-      display: block;
+      white-space: nowrap;
+      padding-right: 48px;
+    }
+    @keyframes marqueeJadwal {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
     }
 
     .scan-title-row {
       display: flex;
       align-items: center;
       gap: 14px;
-      padding-left: 4px;
+      padding-left: 2px;
     }
     .qr-hud-icon {
-      width: 56px;
-      height: 56px;
+      width: 54px;
+      height: 54px;
       border-radius: 12px;
       border: 2px solid #00e5ff;
       background: rgba(0, 229, 255, 0.1);
@@ -289,50 +398,47 @@
       align-items: center;
       justify-content: center;
       color: #67e8f9;
-      font-size: 2rem;
+      font-size: 1.9rem;
       box-shadow: 0 0 16px rgba(0, 229, 255, 0.3);
       flex-shrink: 0;
     }
     .scan-instruction-title {
-      font-size: 1.55rem;
+      font-size: 1.48rem;
       font-weight: 800;
       color: #ffffff;
       text-shadow: 0 2px 10px rgba(0, 229, 255, 0.35);
-      line-height: 1.22;
+      line-height: 1.2;
       margin: 0;
     }
 
-    /* Wadah Gambar Maskot Robot dari Google Drive */
     .spds-bot-container {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      margin-top: -6px;
     }
-    .spds-bot-img {
-      width: 152px;
-      height: 144px;
-      object-fit: contain;
+    .spds-bot-avatar {
+      width: 144px;
+      height: 132px;
       border-radius: 16px;
       border: 1.5px solid rgba(251, 191, 36, 0.65);
-      background: rgba(4, 15, 30, 0.65);
-      padding: 4px;
+      background: radial-gradient(circle at 50% 35%, #123463 0%, #051326 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       animation: botFloat 3s ease-in-out infinite;
-      filter: drop-shadow(0 8px 16px rgba(0, 229, 255, 0.38));
-      will-change: transform;
+      filter: drop-shadow(0 8px 16px rgba(0, 229, 255, 0.35));
     }
     @keyframes botFloat {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-5px); }
     }
-
     .spds-nameplate {
       background: linear-gradient(90deg, #07162b, #12315e, #07162b);
       border: 2px solid #fbbf24;
       color: #fde047;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       padding: 2px 18px;
       border-radius: 50px;
       letter-spacing: 0.8px;
@@ -340,24 +446,24 @@
       margin-top: 6px;
     }
     .spds-acronym {
-      font-size: 0.63rem;
+      font-size: 0.62rem;
       font-weight: 700;
       color: #bae6fd;
       letter-spacing: 0.4px;
       text-align: center;
-      margin-top: 4px;
+      margin-top: 3px;
       text-transform: uppercase;
       white-space: nowrap;
     }
 
-    /* --- 5. KOLOM INPUT SCAN NEON DENGAN WAVEFORM & BARCODE --- */
+    /* --- 5. KOLOM INPUT SCAN NEON --- */
     .scan-input-shell {
       position: relative;
-      height: 86px;
+      height: 78px;
       border-radius: 18px;
-      padding: 4px;
+      padding: 3.5px;
       background: linear-gradient(90deg, #00e5ff, #38bdf8, #00e5ff);
-      box-shadow: 0 0 28px rgba(0, 229, 255, 0.45);
+      box-shadow: 0 0 26px rgba(0, 229, 255, 0.42);
       display: flex;
       align-items: center;
     }
@@ -373,1046 +479,966 @@
       padding: 0 18px;
       overflow: hidden;
     }
-    .scan-deco-left, .scan-deco-right {
-      pointer-events: none;
-      flex-shrink: 0;
-      z-index: 2;
-      opacity: 0.9;
-    }
     .input-barcode {
       position: relative;
       z-index: 3;
       width: 100%;
       height: 100%;
-      font-size: 2.25rem !important;
-      font-weight: 900 !important;
+      background: transparent;
+      border: none;
+      outline: none;
       text-align: center;
-      letter-spacing: 6px;
-      background: transparent !important;
-      color: #a5f3fc !important;
-      border: none !important;
-      box-shadow: none !important;
-      text-shadow: 0 0 14px rgba(0, 229, 255, 0.65);
+      color: #ffffff;
+      font-family: 'Consolas', monospace;
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: 4px;
     }
     .input-barcode::placeholder {
-      color: #67e8f9 !important;
-      opacity: 0.95;
+      color: rgba(186, 230, 253, 0.35);
+      letter-spacing: 6px;
     }
-    .input-barcode:focus {
-      outline: none !important;
-      color: #ffffff !important;
-    }
-    input[type=number]::-webkit-inner-spin-button,
-    input[type=number]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type=number] { -moz-appearance: textfield; }
 
-    /* --- 6. COUNTER & 3 PERISAI GAMIFIKASI --- */
-    .counter-text-highcontrast {
-      color: #f8fafc;
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-    }
-    #countLokalDisplay {
-      color: #fde047 !important;
-      font-size: 1.45rem !important;
-      font-weight: 900;
-      text-shadow: 0 0 12px rgba(253, 224, 71, 0.55);
-    }
-    .gamification-shields {
+    /* --- 6. BARIS INDIKATOR POIN, ANTREAN & HASIL SCAN --- */
+    .status-strip-row {
       display: flex;
-      justify-content: center;
       align-items: center;
-      gap: 16px;
-      margin: 4px 0;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .shield-medal {
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
-      transition: transform 0.25s ease;
-    }
-    .shield-medal:hover { transform: scale(1.08); }
-
-    #folderStatusBadge {
-      border-radius: 50px !important;
-      padding: 6px 14px !important;
-      font-size: 0.76rem !important;
+    .mini-hud-pill {
+      background: rgba(6, 22, 44, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 50px;
+      padding: 5px 14px;
+      font-size: 0.8rem;
       font-weight: 700;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-    }
-
-    /* --- 7. EFEK KHUSUS PERINGATAN WAJAH TERLIHAT DI KAMERA --- */
-    .face-alert-spotlight {
-      position: relative;
-      background: linear-gradient(90deg, #06b6d4 0%, #22d3ee 50%, #06b6d4 100%);
-      color: #04101e !important;
-      border: 2px solid #ffffff;
-      border-radius: 14px;
-      padding: 12px 16px;
-      font-size: 0.92rem;
-      font-weight: 800;
-      text-align: center;
-      box-shadow: 0 0 22px rgba(0, 229, 255, 0.55);
-      animation: spotlightPulse 2.4s ease-in-out infinite;
-    }
-    @keyframes spotlightPulse {
-      0%, 100% {
-        box-shadow: 0 0 14px rgba(0, 229, 255, 0.5), 0 0 0 0 rgba(253, 224, 71, 0.55);
-        border-color: #ffffff;
-      }
-      50% {
-        box-shadow: 0 0 26px rgba(253, 224, 71, 0.85), 0 0 0 6px rgba(0, 229, 255, 0);
-        border-color: #fde047;
-      }
-    }
-    .face-alert-icon {
+      color: #e2e8f0;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      background: #fde047;
-      color: #04101e;
-      border: 1.5px solid #04101e;
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      margin-right: 8px;
-      animation: iconPop 1.4s ease-in-out infinite;
+      gap: 6px;
+      white-space: nowrap;
     }
-    @keyframes iconPop {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.16); }
+    .scan-feedback-banner {
+      background: rgba(7, 25, 48, 0.85);
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 8px 14px;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #bae6fd;
+      transition: all 0.25s ease;
+    }
+    .scan-feedback-banner.success {
+      background: rgba(6, 78, 59, 0.9);
+      border-color: #34d399;
+      color: #ecfdf5;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
+    }
+    .scan-feedback-banner.warning {
+      background: rgba(120, 53, 15, 0.92);
+      border-color: #fbbf24;
+      color: #fef08a;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
+    }
+    .scan-feedback-banner.error {
+      background: rgba(127, 29, 29, 0.92);
+      border-color: #f87171;
+      color: #fee2e2;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.4);
     }
 
-    /* V20.1: CSS Panel Monitor Latar Belakang */
-    .sync-monitor { 
-      position: fixed; bottom: 20px; left: 20px; background: rgba(7, 21, 41, 0.96); 
-      color: #fff; padding: 12px 20px; border-radius: 12px; z-index: 9999; 
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 15px; 
-      border-left: 5px solid #f59e0b; font-family: monospace; font-size: 1.05rem;
-      transition: all 0.3s ease;
+    /* --- 7. GRID 4 KOLOM JADWAL, HARI/TANGGAL & JAM SERVER --- */
+    .info-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
-    .spin-icon { animation: spin 1.5s linear infinite; }
-    @keyframes spin { 100% { transform: rotate(360deg); } }
+    .hud-info-box {
+      background: linear-gradient(145deg, rgba(13, 36, 68, 0.92), rgba(6, 19, 38, 0.96));
+      border: 1.5px solid rgba(56, 189, 248, 0.32);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: inset 0 0 14px rgba(0, 229, 255, 0.06);
+    }
+    .hud-box-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+    .icon-masuk { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.45); }
+    .icon-pulang { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.45); }
+    .icon-tanggal { background: rgba(250, 204, 21, 0.16); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.45); }
+    .icon-jam { background: rgba(251, 146, 60, 0.16); color: #fb923c; border: 1px solid rgba(251, 146, 60, 0.45); }
+
+    .hud-box-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      margin-bottom: 1px;
+    }
+    .hud-box-value {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+    .hud-box-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #7dd3fc;
+      margin-top: 2px;
+    }
   </style>
 </head>
 <body>
 
-  <div class="header-bar d-flex justify-content-between align-items-center">
+  <!-- HEADER UTAMA -->
+  <header class="header-bar d-flex justify-content-between align-items-center">
     <div>
-      <h4 class="mb-0 header-title text-uppercase">Anjungan Presensi Murid</h4>
-      <div class="header-subtitle text-uppercase">SMK Negeri 1 Klaten</div>
+      <div class="header-title">KIOSK PRESENSI MURID</div>
+      <div class="header-subtitle">SMK NEGERI 1 KLATEN</div>
     </div>
-    
-    <div class="d-flex gap-2 align-items-center">
-      <div class="text-end me-2 pe-3 border-end border-info border-opacity-25">
-        <div id="realtimeDate" class="date-display">Memuat Tanggal...</div>
-        <div id="realtimeClock" class="clock-display">00:00:00</div>
+
+    <div class="d-flex align-items-center gap-3">
+      <!-- Pill Keterangan Sinkronisasi Jadwal -->
+      <div id="syncStatusBadge" class="pill-status-sync" onclick="syncJadwalOtomatis(true)" title="Klik untuk sinkronisasi jadwal sekarang (Otomatis tiap 5 menit)">
+        <i id="syncStatusIcon" class="fas fa-cloud-check"></i>
+        <span id="syncStatusText">Sync: Memuat...</span>
       </div>
-      
-      <span id="dbStatusBadge" class="badge bg-secondary p-2 me-1"><i class="fas fa-database me-1"></i> DB Kosong</span>
-      <span id="syncStatusBadge" class="badge bg-success p-2 me-1" style="cursor: pointer;" onclick="mulaiSinkronisasiKeServer()" title="Klik untuk mengirim antrean sekarang"><i class="fas fa-check-circle me-1"></i> Aman Dimatikan (0)</span>
-      
-      <span id="deviceStatusBadge" class="badge bg-danger p-2" style="cursor: pointer;" onclick="mintaOtorisasiPerangkat()"><i class="fas fa-lock me-1"></i> Perangkat Terkunci</span>
 
-      <button class="btn btn-outline-info btn-sm p-2 px-3 ms-1 rounded-3" onclick="bukaMenuAdmin()" title="Pengaturan Kiosk Admin">
-        <i class="fas fa-bars fa-lg"></i>
-      </button>
+      <!-- Pill Status Kunci Kiosk -->
+      <div id="lockStatusBadge" class="pill-kiosk-lock" onclick="handleKioskLockClick()" title="Status Kunci Kiosk">
+        <i id="lockStatusIcon" class="fas fa-lock text-warning"></i>
+        <span id="lockStatusText">Kunci Kiosk</span>
+      </div>
+
+      <!-- Tanggal & Jam Digital Header -->
+      <div class="text-end ms-1">
+        <div id="headerDateDisplay" class="date-display">Memuat Tanggal...</div>
+        <div id="headerClockDisplay" class="clock-display">00:00:00 WIB</div>
+      </div>
     </div>
-  </div>
+  </header>
 
-  <!-- WORKSPACE UTAMA 2 KOLOM PROPORSIONAL -->
-  <div class="main-kiosk-stage">
-    
-    <!-- KOLOM KIRI: BINGKAI KAMERA CYBER HUD + WATERMARK LOGO SMKN 1 KLATEN -->
-    <div class="camera-hud-wrapper">
+  <!-- AREA KERJA KIOSK 2 KOLOM -->
+  <main class="main-kiosk-stage">
+
+    <!-- KOLOM KIRI: KAMERA HUD & ATURAN JADWAL -->
+    <section class="camera-hud-wrapper">
       <div class="camera-box">
-        <video id="videoElement" autoplay playsinline></video>
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="canvas" style="display:none;"></canvas>
 
-        <svg class="camera-center-watermark" viewBox="0 0 220 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M14,36 Q110,6 206,36 L181,203 Q110,247 110,251 Q110,247 39,203 Z" fill="#182ce0" stroke="#facc15" stroke-width="5.5"/>
-          <path d="M24,44 Q110,17 196,44 L173,196 Q110,235 110,239 Q110,235 47,196 Z" fill="none" stroke="#facc15" stroke-width="3.5"/>
-          <text x="110" y="75" text-anchor="middle" fill="#ef4444" stroke="#111827" stroke-width="1.2" font-family="Arial Black, sans-serif" font-weight="900" font-size="38" letter-spacing="2">SMK</text>
-          <text x="110" y="97" text-anchor="middle" fill="#fde047" font-family="Arial, sans-serif" font-weight="900" font-size="18.5" letter-spacing="1.5">NEGERI 1</text>
-          <path d="M110,103 C117,110 115,118 108,122 C104,116 105,109 110,103 Z" fill="#ffffff"/>
-          <path d="M72,126 Q91,122 110,129 Q129,122 148,126 L144,157 Q127,152 110,159 Q93,152 76,157 Z" fill="none" stroke="#ffffff" stroke-width="3.8"/>
-          <line x1="110" y1="129" x2="110" y2="159" stroke="#ffffff" stroke-width="3"/>
-          <circle cx="110" cy="179" r="10.5" fill="#ffffff"/>
-          <rect x="106" y="163" width="8" height="10" fill="#ffffff"/>
-          <path d="M72,148 C62,168 72,193 106,207" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-dasharray="6,4"/>
-          <path d="M148,148 C158,168 148,193 114,207" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-dasharray="6,4"/>
-          <text x="110" y="226" text-anchor="middle" fill="#fde047" font-family="Arial, sans-serif" font-weight="900" font-size="17" letter-spacing="3.5">KLATEN</text>
-        </svg>
+        <div class="live-cam-badge">
+          <span class="live-dot"></span> LIVE CAM
+        </div>
+
+        <img id="camWatermarkLogo" class="camera-center-watermark" alt="Logo SMKN 1 Klaten">
 
         <div class="hud-overlay">
-          <svg class="hud-laser-svg" viewBox="0 0 800 600" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="greenBeam" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#4ade80" stop-opacity="0.15"/>
-                <stop offset="50%" stop-color="#4ade80" stop-opacity="0.65"/>
-                <stop offset="100%" stop-color="#4ade80" stop-opacity="0.15"/>
-              </linearGradient>
-            </defs>
-            <line x1="0" y1="0" x2="800" y2="600" stroke="url(#greenBeam)" stroke-width="2"/>
-            <line x1="800" y1="0" x2="0" y2="600" stroke="url(#greenBeam)" stroke-width="2"/>
-            <path d="M350,275 L350,255 L370,255 M430,255 L450,255 L450,275 M350,325 L350,345 L370,345 M430,345 L450,345 L450,325" fill="none" stroke="#bbf7d0" stroke-width="2" opacity="0.75"/>
-            <line x1="386" y1="300" x2="414" y2="300" stroke="#bbf7d0" stroke-width="1.5" opacity="0.75"/>
-            <line x1="400" y1="286" x2="400" y2="314" stroke="#bbf7d0" stroke-width="1.5" opacity="0.75"/>
-            <g stroke="#bbf7d0" stroke-width="1.5" opacity="0.55">
-              <line x1="765" y1="210" x2="778" y2="210"/><line x1="765" y1="226" x2="778" y2="226"/>
-              <line x1="765" y1="242" x2="778" y2="242"/><line x1="765" y1="258" x2="778" y2="258"/>
-              <line x1="765" y1="274" x2="778" y2="274"/><line x1="760" y1="290" x2="778" y2="290"/>
-              <line x1="765" y1="306" x2="778" y2="306"/><line x1="765" y1="322" x2="778" y2="322"/>
-              <line x1="765" y1="338" x2="778" y2="338"/><line x1="765" y1="354" x2="778" y2="354"/>
-              <line x1="765" y1="370" x2="778" y2="370"/><line x1="765" y1="386" x2="778" y2="386"/>
-            </g>
+          <svg class="hud-laser-svg" viewBox="0 0 400 300" preserveAspectRatio="none">
+            <path d="M 18 45 L 18 18 L 55 18" fill="none" stroke="#00e5ff" stroke-width="3"/>
+            <path d="M 382 45 L 382 18 L 345 18" fill="none" stroke="#00e5ff" stroke-width="3"/>
+            <path d="M 18 255 L 18 282 L 55 282" fill="none" stroke="#00e5ff" stroke-width="3"/>
+            <path d="M 382 255 L 382 282 L 345 282" fill="none" stroke="#00e5ff" stroke-width="3"/>
           </svg>
           <div class="hud-laser-sweep"></div>
         </div>
 
-        <div class="live-cam-badge">
-          <span class="live-dot"></span> LIVE CAMERA ACTIVE
+        <!-- Banner Ringkasan Aturan Jadwal Aktif -->
+        <div class="camera-rule-banner" id="cameraRuleBanner">
+          <i class="fas fa-info-circle text-info"></i>
+          <span id="cameraRuleText">Memuat sinkronisasi aturan jadwal dari server...</span>
         </div>
 
-        <div class="watermark-overlay">
-          <div class="d-flex align-items-center bg-dark bg-opacity-75 px-3 py-1 rounded-3 border border-info border-opacity-50">
-            <div class="text-start text-white" style="font-size: 0.75rem; text-shadow: 1px 1px 2px black;">
-              <div id="wmDate" class="fw-bold"></div>
-              <div id="wmTime" class="fw-bold text-warning" style="font-size: 0.9rem;"></div>
-              <div class="fw-semibold text-info">SMK Negeri 1 Klaten</div>
-            </div>
-          </div>
+        <!-- Bar Bawah Kamera: ID Kiosk & Tombol Pengaturan -->
+        <div class="kiosk-bottom-bar">
+          <span class="kiosk-id-tag" id="kioskIdDisplay">001</span>
+          <button type="button" class="btn-gear-kiosk" onclick="bukaMenuPengaturanKiosk()" title="Pengaturan Kiosk (PIN)">
+            <i class="fas fa-cog"></i>
+          </button>
         </div>
       </div>
-    </div>
-    <canvas id="canvasElement" style="display:none;"></canvas>
+    </section>
 
-    <!-- KOLOM KANAN: KARTU SCAN FUTURISTIK & MASKOT DRIVE -->
-    <div class="scan-panel-card">
-      
+    <!-- KOLOM KANAN: PANEL SCAN, TEKS BERJALAN & 4 KARTU INFO -->
+    <section class="scan-panel-card">
+
+      <!-- Bagian Atas: Teks Berjalan Jadwal + Judul Scan + Maskot SPDS-ONE -->
       <div class="spds-top-grid">
         <div class="spds-left-stack">
           <div class="speech-bubble-spds">
-            <marquee class="speech-marquee" behavior="scroll" direction="left" scrollamount="5">
-              ◄◄ Halo! Aku SPDS-One! Yuk, Scan Kartu QR-mu di sini! ✦ Tetap Semangat, Belajar adalah Investasi Masa Depanmu! ✦ Core Value Integritas: Jujur, Disiplin, Peduli, Mandiri, Tanggung Jawab, Kerja Keras, Sederhana, Berani, dan Adil ◄◄
-            </marquee>
+            <div class="marquee-track" id="marqueeTrack">
+              <span class="speech-marquee-item" id="marqueeText1">Jadwal Terkini: Memuat sinkronisasi jadwal terbaru...</span>
+              <span class="speech-marquee-item" id="marqueeText2">Jadwal Terkini: Memuat sinkronisasi jadwal terbaru...</span>
+            </div>
           </div>
 
           <div class="scan-title-row">
-            <div class="qr-hud-icon">
-              <i class="fas fa-qrcode"></i>
-            </div>
-            <h2 class="scan-instruction-title">Silakan Scan Kartu<br>QR PRESENSI Anda</h2>
+            <div class="qr-hud-icon"><i class="fas fa-qrcode"></i></div>
+            <h1 class="scan-instruction-title">Tempelkan Kartu Pelajar (QR)</h1>
           </div>
         </div>
 
-        <!-- Maskot Robot dari Google Drive (Menggantikan SVG Lama) -->
         <div class="spds-bot-container">
-          <img
-            id="spdsBotImg"
-            class="spds-bot-img"
-            src="https://drive.google.com/uc?export=view&id=1Smxy7Xg_-Qdd7d0LU7Y3xidaTeSo81pL"
-            alt="Maskot Robot SPDS-One"
-            loading="eager"
-            decoding="async"
-            referrerpolicy="no-referrer"
-            onerror="handleBotImageFallback(this)"
-          >
-          <div class="spds-nameplate">SPDS-One</div>
-          <div class="spds-acronym">Sistem Pelayanan Digital Smerusaka</div>
+          <div class="spds-bot-avatar">
+            <svg width="110" height="106" viewBox="0 0 120 115" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fde047"/>
+                  <stop offset="100%" stop-color="#d97706"/>
+                </linearGradient>
+                <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#1e3a8a"/>
+                  <stop offset="100%" stop-color="#0f172a"/>
+                </linearGradient>
+              </defs>
+              <!-- Blangkon / Mahkota Cyber Wayang -->
+              <path d="M28 42 Q60 12 92 42 L86 48 Q60 28 34 48 Z" fill="url(#goldGrad)"/>
+              <polygon points="60,10 66,24 54,24" fill="#00e5ff"/>
+              <!-- Kepala Robot -->
+              <rect x="30" y="38" width="60" height="42" rx="14" fill="url(#bodyGrad)" stroke="#38bdf8" stroke-width="2.5"/>
+              <!-- Visor & Mata Cyan -->
+              <rect x="37" y="47" width="46" height="18" rx="8" fill="#041122" stroke="#00e5ff" stroke-width="1.5"/>
+              <circle cx="49" cy="56" r="4.5" fill="#00e5ff"/>
+              <circle cx="71" cy="56" r="4.5" fill="#00e5ff"/>
+              <!-- Senyum Digital -->
+              <path d="M50 71 Q60 76 70 71" fill="none" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Bahu & Badan -->
+              <path d="M26 98 C26 84 94 84 94 98 L98 110 L22 110 Z" fill="url(#bodyGrad)" stroke="url(#goldGrad)" stroke-width="2"/>
+              <circle cx="60" cy="96" r="6" fill="#00e5ff"/>
+            </svg>
+          </div>
+          <div class="spds-nameplate">SPDS-ONE</div>
+          <div class="spds-acronym">SISTEM PRESENSI DIGITAL SISWA</div>
         </div>
       </div>
-      
-      <!-- ZONA TENGAH: INPUT SCAN NEON DENGAN WAVEFORM & BARCODE -->
+
+      <!-- Bagian Tengah: Kotak Input Scan Barcode / QR -->
       <div class="scan-input-shell">
         <div class="scan-input-inner">
-          <svg class="scan-deco-left" width="84" height="54" viewBox="0 0 84 54" xmlns="http://www.w3.org/2000/svg">
-            <g stroke="#22d3ee" stroke-width="2" stroke-linecap="round">
-              <line x1="4" y1="27" x2="80" y2="27" opacity="0.5"/>
-              <line x1="16" y1="22" x2="16" y2="32"/><line x1="22" y1="16" x2="22" y2="38"/>
-              <line x1="28" y1="8" x2="28" y2="46"/><line x1="34" y1="4" x2="34" y2="50"/>
-              <line x1="40" y1="12" x2="40" y2="42"/><line x1="46" y1="18" x2="46" y2="36"/>
-              <line x1="52" y1="23" x2="52" y2="31"/>
-            </g>
+          <svg width="56" height="42" viewBox="0 0 60 44" fill="none">
+            <rect x="2" y="14" width="3" height="16" fill="#00e5ff"/>
+            <rect x="8" y="8" width="3" height="28" fill="#38bdf8"/>
+            <rect x="14" y="4" width="4" height="36" fill="#00e5ff"/>
+            <rect x="22" y="11" width="3" height="22" fill="#38bdf8"/>
+            <rect x="29" y="16" width="3" height="12" fill="#00e5ff"/>
           </svg>
 
-          <input type="number" class="form-control input-barcode" id="nisInput" placeholder="S C A N  H E R E" autofocus>
+          <input type="text" id="nisInput" class="input-barcode" placeholder="SCAN QR..." autocomplete="off" autofocus>
 
-          <svg class="scan-deco-right" width="68" height="44" viewBox="0 0 68 44" xmlns="http://www.w3.org/2000/svg">
-            <g fill="#22d3ee" opacity="0.85">
-              <rect x="4" y="4" width="3" height="36"/><rect x="10" y="4" width="2" height="36"/>
-              <rect x="15" y="4" width="5" height="36"/><rect x="23" y="4" width="2" height="36"/>
-              <rect x="28" y="4" width="4" height="36"/><rect x="35" y="4" width="2" height="36"/>
-              <rect x="40" y="4" width="6" height="36"/><rect x="49" y="4" width="2" height="36"/>
-              <rect x="54" y="4" width="3" height="36"/><rect x="60" y="4" width="4" height="36"/>
-            </g>
+          <svg width="56" height="42" viewBox="0 0 60 44" fill="none">
+            <rect x="28" y="16" width="3" height="12" fill="#00e5ff"/>
+            <rect x="35" y="11" width="3" height="22" fill="#38bdf8"/>
+            <rect x="42" y="4" width="4" height="36" fill="#00e5ff"/>
+            <rect x="49" y="8" width="3" height="28" fill="#38bdf8"/>
+            <rect x="55" y="14" width="3" height="16" fill="#00e5ff"/>
           </svg>
         </div>
       </div>
-      
-      <!-- ZONA BAWAH: COUNTER, 3 PERISAI MEDALI & PERINGATAN KAMERA -->
-      <div>
-        <div class="text-center counter-text-highcontrast mb-1">
-          Total Presensi Mesin Hari Ini: <span id="countLokalDisplay">0</span> Murid
+
+      <!-- Baris Status Poin, Antrean Sync & Feedback Scan -->
+      <div class="status-strip-row">
+        <div class="mini-hud-pill">
+          <i class="fas fa-shield-alt text-success"></i>
+          <span>Poin: <b id="poinDisplay">0</b></span>
         </div>
 
-        <div class="gamification-shields" title="Lencana Kedisiplinan Smerusaka">
-          <svg class="shield-medal" width="44" height="48" viewBox="0 0 44 48">
-            <path d="M6,6 L38,6 L35,30 Q22,42 22,43 Q22,42 9,30 Z" fill="#b45309" stroke="#fde047" stroke-width="2.5"/>
-            <circle cx="22" cy="17" r="4.5" fill="#fef08a"/>
-            <path d="M14,29 C14,24 30,24 30,29" fill="#fef08a"/>
-          </svg>
-          <svg class="shield-medal" width="44" height="48" viewBox="0 0 44 48">
-            <path d="M6,6 L38,6 L35,30 Q22,42 22,43 Q22,42 9,30 Z" fill="#047857" stroke="#fde047" stroke-width="2.5"/>
-            <path d="M16,13 H28 V20 C28,24 16,24 16,20 Z" fill="#fde047"/>
-            <rect x="20" y="23" width="4" height="5" fill="#fde047"/>
-            <rect x="17" y="28" width="10" height="2.5" fill="#fde047"/>
-          </svg>
-          <svg class="shield-medal" width="44" height="48" viewBox="0 0 44 48">
-            <path d="M6,6 L38,6 L35,30 Q22,42 22,43 Q22,42 9,30 Z" fill="#1d4ed8" stroke="#cbd5e1" stroke-width="2.5"/>
-            <path d="M16,13 H28 V20 C28,24 16,24 16,20 Z" fill="#e2e8f0"/>
-            <rect x="20" y="23" width="4" height="5" fill="#e2e8f0"/>
-            <rect x="17" y="28" width="10" height="2.5" fill="#e2e8f0"/>
-          </svg>
-        </div>
-        
-        <div class="text-center mb-2">
-          <span id="folderStatusBadge" class="badge bg-secondary p-2"><i class="fas fa-folder me-1"></i> Folder Foto: Unduh Biasa (Browser)</span>
+        <div id="scanFeedbackBanner" class="scan-feedback-banner flex-grow-1">
+          Silakan scan kartu untuk memulai presensi
         </div>
 
-        <div class="face-alert-spotlight">
-          <span class="face-alert-icon"><i class="fas fa-exclamation-triangle"></i></span>
-          NOTE : <b>Pastikan wajah terlihat di kamera! Tanpa Jaket! Gunakan QR Presensi Resmi</b>
+        <div class="mini-hud-pill" title="Jumlah antrean scan menunggu kirim ke server">
+          <i class="fas fa-cloud-upload-alt text-info"></i>
+          <span>Antrean: <b id="queueCountDisplay">0</b></span>
         </div>
       </div>
 
-    </div>
-  </div>
-        
-  <!-- MODAL MENU ADMIN (HAMBURGER MENU) -->
-  <div class="modal fade" id="modalMenuAdmin" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content rounded-4 border-0 shadow">
-        <div class="modal-header bg-dark text-white rounded-top-4">
-          <h5 class="modal-header-title fw-bold m-0"><i class="fas fa-sliders-h me-2"></i> Menu Pengaturan Kiosk</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      <!-- Grid 4 Kartu Informasi: Jam Masuk, Jam Pulang, Hari & Tanggal, Jam Server/Realtime -->
+      <div class="info-cards-grid">
+        <div class="hud-info-box">
+          <div class="hud-box-icon icon-masuk"><i class="fas fa-sign-in-alt"></i></div>
+          <div>
+            <div class="hud-box-label">JAM MASUK (PAGI)</div>
+            <div class="hud-box-value" id="cardJamMasuk">--:-- - --:--</div>
+            <div class="hud-box-sub" id="cardToleransiMasuk">Blokir: --:--</div>
+          </div>
         </div>
-        <div class="modal-body p-4">
-          <div class="d-grid gap-3">
-            <button class="btn btn-outline-info fw-bold py-2 text-start" onclick="downloadDatabaseMurid()"><i class="fas fa-sync-alt me-2"></i> 1. Update DB Murid Lokal</button>
-            <div class="d-flex gap-2">
-              <button class="btn btn-warning fw-bold py-2 text-start flex-grow-1" onclick="mulaiSinkronisasiKeServer()">
-                <i class="fas fa-paper-plane me-2"></i> 2. Kirim Ke Server (<span id="badgeAntrean">0</span> Data)
-              </button>
-              <button class="btn btn-danger fw-bold py-2 px-3 shadow-sm" onclick="clearAntreanLokal()" title="Hapus Paksa Antrean Nyangkut">
-                <i class="fas fa-trash-alt"></i> Reset
-              </button>
-            </div>
-            <button class="btn btn-success fw-bold py-2 text-start" onclick="exportExcelOffline()"><i class="fas fa-file-excel me-2"></i> 3. Backup Excel Offline</button>
-            <button class="btn btn-primary fw-bold py-2 text-start" onclick="aturFolderFoto()"><i class="fas fa-folder-open me-2"></i> 4. Set Folder Foto Lokal</button>
-            <hr class="my-1">
-            <button class="btn btn-outline-danger fw-bold py-2 text-start" onclick="cabutOtorisasiPerangkat()"><i class="fas fa-user-lock me-2"></i> Cabut Otorisasi Kiosk PC Ini</button>
+
+        <div class="hud-info-box">
+          <div class="hud-box-icon icon-pulang"><i class="fas fa-sign-out-alt"></i></div>
+          <div>
+            <div class="hud-box-label">JAM PULANG</div>
+            <div class="hud-box-value" id="cardJamPulang">--:-- - --:--</div>
+            <div class="hud-box-sub" id="cardSubPulang">Sesi Kepulangan</div>
+          </div>
+        </div>
+
+        <div class="hud-info-box">
+          <div class="hud-box-icon icon-tanggal"><i class="fas fa-calendar-alt"></i></div>
+          <div>
+            <div class="hud-box-label">HARI & TANGGAL</div>
+            <div class="hud-box-value" id="cardHariTanggal">Memuat...</div>
+            <div class="hud-box-sub" id="cardKetJadwal">Jadwal: Memuat...</div>
+          </div>
+        </div>
+
+        <div class="hud-info-box">
+          <div class="hud-box-icon icon-jam"><i class="fas fa-clock"></i></div>
+          <div>
+            <div class="hud-box-label">JAM SERVER / REALTIME</div>
+            <div class="hud-box-value" id="cardJamServer">00:00:00 WIB</div>
+            <div class="hud-box-sub" id="cardNextSyncInfo">Auto-Sync: 05:00</div>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-  <!-- V20.1: PANEL MONITOR LATAR BELAKANG -->
-  <div id="syncMonitor" class="sync-monitor d-none">
-      <i id="syncIcon" class="fas fa-sync-alt spin-icon text-warning fa-lg"></i>
-      <div class="d-flex flex-column">
-          <span id="syncProgressText" class="fw-bold">Menyiapkan server...</span>
-          <small id="syncDetailText" class="text-info" style="font-size: 0.8rem;">Jangan tutup halaman ini</small>
-      </div>
-  </div>
-
+    </section>
+  </main>
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbzm8lEKgl0lJL7DA68bIZNITDdMPYAWqqsOlXrzc0b_Ba5zF-2bimJH4Q-zSoelA1K3/exec";
-    const AUTO_SYNC_THRESHOLD = 250; 
-    const AUTO_RETRY_DELAY_MS = 10000; 
-    const MICRO_BATCH_SIZE = 12;
-    const FETCH_TIMEOUT_MS = 15000;
+    // =========================================================================
+    // PANCAKODING KIOSK ENGINE V30.6: AUTO-SYNC JADWAL 5 MENIT & MICRO-BATCH
+    // =========================================================================
+    const TEMPLATE_GAS_URL = "<?= ScriptApp.getService().getUrl() ?>";
+    const GAS_WEB_APP_URL = (!TEMPLATE_GAS_URL.includes("<?") && TEMPLATE_GAS_URL.startsWith("http"))
+      ? TEMPLATE_GAS_URL
+      : (localStorage.getItem("stp2k_gas_url") || "");
 
-    // Fallback aman jika URL /uc?export=view diblokir browser atau throttled oleh Drive
-    function handleBotImageFallback(imgEl) {
-      if (!imgEl || imgEl.dataset.fallbackDone === "1") return;
-      imgEl.dataset.fallbackDone = "1";
-      const idParam = new URL(imgEl.src).searchParams.get("id");
-      if (idParam) {
-        imgEl.src = "https://lh3.googleusercontent.com/d/" + encodeURIComponent(idParam) + "=w600";
+    const AUTO_SYNC_INTERVAL_MS = 5 * 60 * 1000; // Otomatis tiap 5 menit (300.000 ms)
+    const BATCH_FLUSH_INTERVAL_MS = 8000;        // Kirim micro-batch tiap 8 detik
+    const BATCH_MAX_SIZE = 15;
+
+    let kioskId = localStorage.getItem("stp2k_kiosk_id") || "001";
+    let isKioskLocked = true;
+    let localStudentsMap = {};
+    let localMasterShift = [];
+    let scanQueue = [];
+    let dailyScanHistory = {};
+    let lastRenderedDateKey = "";
+    let nextSyncTimestamp = Date.now() + AUTO_SYNC_INTERVAL_MS;
+    let feedbackResetTimer = null;
+
+    const NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const NAMA_BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+    // --- 1. INISIALISASI SAAT HALAMAN DIBUKA ---
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("kioskIdDisplay").innerText = kioskId;
+      muatCacheLokal();
+      mulaiKamera();
+      jalankanJamRealtime();
+      perbaruiTampilanJadwalHariIni();
+
+      // Tarik data penuh saat boot, lalu auto-sync jadwal setiap 5 menit tanpa intervensi admin
+      syncFullDatabase(false);
+      setInterval(() => syncJadwalOtomatis(false), AUTO_SYNC_INTERVAL_MS);
+      setInterval(prosesAntreanMicroBatch, BATCH_FLUSH_INTERVAL_MS);
+
+      // Jaga fokus input scanner setiap saat
+      const nisInput = document.getElementById("nisInput");
+      nisInput.focus();
+      document.addEventListener("click", (e) => {
+        if (!Swal.isVisible() && !e.target.closest("button") && !e.target.closest(".pill-status-sync") && !e.target.closest(".pill-kiosk-lock")) {
+          nisInput.focus();
+        }
+      });
+
+      nisInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const kode = nisInput.value.trim();
+          nisInput.value = "";
+          if (kode) prosesScanKartu(kode);
+        }
+      });
+    });
+
+    // --- 2. CACHE LOKAL (OFFLINE-FIRST RESILIENCE) ---
+    function muatCacheLokal() {
+      try {
+        const cachedStudents = localStorage.getItem("stp2k_kiosk_students");
+        if (cachedStudents) localStudentsMap = JSON.parse(cachedStudents);
+
+        const cachedShift = localStorage.getItem("stp2k_kiosk_shift");
+        if (cachedShift) localMasterShift = JSON.parse(cachedShift);
+
+        const cachedQueue = localStorage.getItem("stp2k_kiosk_queue");
+        if (cachedQueue) scanQueue = JSON.parse(cachedQueue);
+
+        const todayKey = getTanggalKeySlash(new Date());
+        const cachedHistory = localStorage.getItem("stp2k_kiosk_history_" + todayKey);
+        if (cachedHistory) dailyScanHistory = JSON.parse(cachedHistory);
+
+        updateQueueCounter();
+
+        // Muat logo watermark SMKN 1 Klaten jika tersedia via google.script.run
+        if (typeof google !== "undefined" && google.script && google.script.run) {
+          google.script.run.withSuccessHandler(uri => {
+            if (uri) document.getElementById("camWatermarkLogo").src = uri;
+          }).getLogoSMKN1Klaten();
+        }
+      } catch (e) {
+        console.warn("Cache lokal kosong/reset:", e);
       }
     }
 
-    window.addEventListener('online', () => {
-        console.log('[Network Online] Internet tersambung kembali, memeriksa antrean presensi...');
-        setTimeout(() => jalankanPeriodicAutoSync(), 1500);
-    }); 
+    function simpanQueueLokal() {
+      localStorage.setItem("stp2k_kiosk_queue", JSON.stringify(scanQueue));
+      updateQueueCounter();
+    }
 
-    const ADMIN_PIN_FALLBACK = "309691";
-    async function verifikasiPinKioskAman(pinInput) {
-        const cleanPin = String(pinInput || '').trim();
-        if (!cleanPin) return false;
-        const kioskId = "Kiosk " + (localStorage.getItem("stp2k_kiosk_number") || "Baru");
-        try {
-            const controller = new AbortController();
-            const tId = setTimeout(() => controller.abort(), 5000);
-            const resp = await fetch(API_URL, {
-                method: "POST",
-                redirect: "follow",
-                signal: controller.signal,
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify({ action: "verifikasiPinKiosk", pin: cleanPin, kioskId: kioskId })
+    function updateQueueCounter() {
+      const el = document.getElementById("queueCountDisplay");
+      if (el) el.innerText = scanQueue.length;
+    }
+
+    // --- 3. JAM REALTIME & HITUNG MUNDUR AUTO-SYNC 5 MENIT ---
+    function jalankanJamRealtime() {
+      const tick = () => {
+        const now = new Date();
+        const jamStr = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())} WIB`;
+        const tglIndo = `${NAMA_HARI[now.getDay()]}, ${now.getDate()} ${NAMA_BULAN[now.getMonth()]} ${now.getFullYear()}`;
+
+        document.getElementById("headerDateDisplay").innerText = tglIndo;
+        document.getElementById("headerClockDisplay").innerText = jamStr;
+        document.getElementById("cardHariTanggal").innerText = tglIndo;
+        document.getElementById("cardJamServer").innerText = jamStr;
+
+        // Countdown menuju auto-sync 5 menit berikutnya
+        const sisaMs = Math.max(0, nextSyncTimestamp - now.getTime());
+        const sisaMnt = Math.floor(sisaMs / 60000);
+        const sisaDtk = Math.floor((sisaMs % 60000) / 1000);
+        document.getElementById("cardNextSyncInfo").innerText = `Auto-Sync: ${pad2(sisaMnt)}:${pad2(sisaDtk)}`;
+
+        // Deteksi pergantian hari pukul 00:00 agar jadwal otomatis berganti hari
+        const dateKey = getTanggalKeyIso(now);
+        if (lastRenderedDateKey && lastRenderedDateKey !== dateKey) {
+          dailyScanHistory = {};
+          perbaruiTampilanJadwalHariIni();
+          syncJadwalOtomatis(false);
+        }
+        lastRenderedDateKey = dateKey;
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    // --- 4. SINKRONISASI OTOMATIS JADWAL (TIAP 5 MENIT) & FULL DATA ---
+    async function kirimKeBackend(payload) {
+      const targetUrl = localStorage.getItem("stp2k_gas_url") || GAS_WEB_APP_URL;
+      if (!targetUrl) throw new Error("URL Web App GAS belum diatur.");
+
+      const resp = await fetch(targetUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await resp.json();
+    }
+
+    async function syncFullDatabase(showToast = false) {
+      setSyncBadgeState("syncing", "Sync: Memuat Data...");
+      try {
+        const res = await kirimKeBackend({ action: "getSiswaData" });
+        if (res && res.success) {
+          if (Array.isArray(res.data)) {
+            const map = {};
+            res.data.forEach(s => {
+              const nis = String(s.nis || "").trim();
+              if (nis) map[nis] = { nis, nama: s.nama, kelas: s.kelas };
             });
-            clearTimeout(tId);
-            const res = await resp.json();
-            if (res && res.success) {
-                localStorage.setItem("stp2k_cached_pin", cleanPin);
-                return true;
-            }
-            return false;
-        } catch (e) {
-            const savedPin = localStorage.getItem("stp2k_cached_pin") || ADMIN_PIN_FALLBACK;
-            return cleanPin === savedPin;
-        }
-    }
-
-    const DEVICE_TOKEN_KEY = "stp2k_kiosk_device_token";
-    const randomJitter = Math.floor(Math.random() * 40000); 
-    const PERIODIC_SYNC_INTERVAL_MS = (3 * 60 * 1000) + randomJitter;
-    const video = document.getElementById('videoElement');
-    const canvas = document.getElementById('canvasElement');
-    const nisInput = document.getElementById('nisInput');
-    let isProcessing = false;
-    let isSyncing = false; 
-    let photoDirectoryHandle = null;
-
-    window.addEventListener('DOMContentLoaded', () => { 
-        cekStatusDatabaseLokal(); 
-        cekOtorisasiPerangkat();
-        aturJedaWaktuKiosk();
-    });
-
-    let syncIntervalTimer;
-    function aturJedaWaktuKiosk() {
-        clearInterval(syncIntervalTimer);
-        let nomorKiosk = parseInt(localStorage.getItem("stp2k_kiosk_number")) || 1;
-        let jedaTambahan = nomorKiosk * 15000; 
-        let intervalKiosk = PERIODIC_SYNC_INTERVAL_MS + jedaTambahan; 
-        console.log(`[Sistem] Kiosk ${nomorKiosk} - Interval Auto-Sync: ${intervalKiosk/1000} detik`);
-        syncIntervalTimer = setInterval(() => { jalankanPeriodicAutoSync(); }, intervalKiosk);
-    }
-
-    function cekOtorisasiPerangkat() {
-        const token = localStorage.getItem(DEVICE_TOKEN_KEY);
-        const nomor = localStorage.getItem("stp2k_kiosk_number") || "?";
-        const badge = document.getElementById('deviceStatusBadge');
-        if (token === "STP2K_KIOSK_AUTHORIZED") {
-            if (badge) { badge.className = 'badge bg-success p-2'; badge.innerHTML = `<i class="fas fa-desktop me-1"></i> Kiosk ${nomor} Aktif`; }
-            nisInput.disabled = false;
-            nisInput.placeholder = "S C A N  H E R E";
-            return true;
+            localStudentsMap = map;
+            localStorage.setItem("stp2k_kiosk_students", JSON.stringify(map));
+          }
+          if (Array.isArray(res.shift)) {
+            localMasterShift = res.shift;
+            localStorage.setItem("stp2k_kiosk_shift", JSON.stringify(res.shift));
+          }
+          nextSyncTimestamp = Date.now() + AUTO_SYNC_INTERVAL_MS;
+          perbaruiTampilanJadwalHariIni();
+          const now = new Date();
+          setSyncBadgeState("ok", `Sync: ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())} WIB`);
+          if (showToast) {
+            Swal.fire({ icon: "success", title: "Sinkronisasi Berhasil", text: "Database murid & jadwal terbaru telah dimuat.", timer: 1500, showConfirmButton: false });
+          }
         } else {
-            if (badge) { badge.className = 'badge bg-danger p-2'; badge.innerHTML = `<i class="fas fa-lock me-1"></i> Perangkat Terkunci`; }
-            nisInput.disabled = true;
-            nisInput.placeholder = "PERANGKAT BELUM DIOTORISASI";
-            return false;
+          throw new Error(res?.message || "Respon server tidak valid");
         }
-    }
-
-    function mintaOtorisasiPerangkat() {
-        if (cekOtorisasiPerangkat()) return;
-        Swal.fire({
-            title: 'Otorisasi Mesin Kiosk',
-            text: 'Masukkan PIN Master untuk mengaktifkan perangkat ini:',
-            input: 'password', showCancelButton: true, confirmButtonText: 'Lanjut', cancelButtonText: 'Batal'
-        }).then(async (res) => {
-            if (res.isConfirmed) {
-                Swal.fire({ title: 'Memverifikasi PIN...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-                const isValidPin = await verifikasiPinKioskAman(res.value);
-                Swal.close();
-                if (isValidPin) {
-                    Swal.fire({
-                        title: 'Identitas PC', 
-                        text: 'Ketik Nomor Mesin Kiosk Ini (Contoh: 1, 2, atau 10):',
-                        input: 'number', 
-                        inputAttributes: { min: 1, max: 50, step: 1 },
-                        inputValue: 1,
-                        showCancelButton: false, confirmButtonText: 'Aktifkan Mesin', allowOutsideClick: false,
-                        inputValidator: (value) => {
-                            if (!value || value <= 0) return 'Nomor Kiosk harus lebih dari 0!';
-                        }
-                    }).then((kioskRes) => {
-                        localStorage.setItem(DEVICE_TOKEN_KEY, "STP2K_KIOSK_AUTHORIZED");
-                        localStorage.setItem("stp2k_kiosk_number", kioskRes.value);
-                        cekOtorisasiPerangkat();
-                        aturJedaWaktuKiosk();
-                        Swal.fire({ icon: 'success', title: 'Berhasil!', text: 'PC ini terdaftar sebagai Kiosk ' + kioskRes.value, timer: 2500, showConfirmButton: false });
-                        nisInput.focus();
-                    });
-                } else {
-                    Swal.fire({ icon: 'error', title: 'Akses Ditolak', text: 'PIN yang dimasukkan salah.' });
-                }
-            }
-        });
-    }
-
-    function cabutOtorisasiPerangkat() {
-        localStorage.removeItem(DEVICE_TOKEN_KEY);
-        cekOtorisasiPerangkat();
-        const modalEl = document.getElementById('modalMenuAdmin');
-        const modal = bootstrap.Modal.getInstance(modalEl);
-        if (modal) modal.hide();
-        Swal.fire({ icon: 'info', title: 'Otorisasi Dicabut', text: 'Perangkat kembali dikunci.' });
-    }
-
-    function tutupMenuAdmin() {
-        const modalEl = document.getElementById('modalMenuAdmin');
-        if (!modalEl) return;
-        const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
-        modal.hide();
-    }
-
-    function bukaMenuAdmin() {
-        if (!cekOtorisasiPerangkat()) { mintaOtorisasiPerangkat(); return; }
-        Swal.fire({
-            title: 'Menu Administrator',
-            text: 'Masukkan PIN untuk membuka pengaturan:',
-            input: 'password',
-            showCancelButton: true,
-            confirmButtonText: 'Buka Menu',
-            cancelButtonText: 'Batal'
-        }).then(async (res) => {
-            if (res.isConfirmed) {
-                Swal.fire({ title: 'Memverifikasi PIN...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-                const isValidPin = await verifikasiPinKioskAman(res.value);
-                Swal.close();
-                if (isValidPin) {
-                    const modal = new bootstrap.Modal(document.getElementById('modalMenuAdmin'));
-                    modal.show();
-                } else {
-                    Swal.fire({ icon: 'error', title: 'Gagal', text: 'PIN Salah!' });
-                }
-            }
-        });
-    }
-
-    async function aturFolderFoto() {
-        try {
-            photoDirectoryHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
-            const badge = document.getElementById('folderStatusBadge');
-            badge.className = 'badge bg-success p-2';
-            badge.innerHTML = `<i class="fas fa-check-circle me-1"></i> Folder Foto: [ ${photoDirectoryHandle.name} ]`;
-            tutupMenuAdmin();
-            Swal.fire({ 
-                icon: 'success', 
-                title: 'Folder Foto Terhubung!', 
-                text: `Foto presensi akan tersimpan otomatis ke folder [ ${photoDirectoryHandle.name} ].`, 
-                timer: 2200, 
-                showConfirmButton: false 
-            }).then(() => nisInput.focus());
-        } catch (e) {
-            console.log('Pemilihan folder dibatalkan.', e);
-        }
-    }
-
-    function cekStatusDatabaseLokal() {
-        const dbLokal = JSON.parse(localStorage.getItem('db_murid_lokal') || '[]');
-        const badge = document.getElementById('dbStatusBadge');
-        if (dbLokal.length > 0) {
-            badge.className = 'badge bg-primary p-2 me-1';
-            badge.innerHTML = `<i class="fas fa-database me-1"></i> DB Siap (${dbLokal.length})`;
-        }
-    }
-
-    let db;
-    const request = indexedDB.open("PresensiLokalDB", 1);
-    request.onupgradeneeded = function(e) { db = e.target.result; db.createObjectStore("scans", { keyPath: "id", autoIncrement: true }); };
-    request.onsuccess = function(e) { db = e.target.result; updateBadgeAntrean(); hitungTotalPresensiLokal(false); };
-
-    navigator.mediaDevices.getUserMedia({ video: true })
-      .then(stream => { video.srcObject = stream; })
-      .catch(() => { Swal.fire('Error Kamera', 'Kamera tidak terdeteksi.', 'error'); });
-    
-    setInterval(() => {
-      const d = new Date();
-      const tglFormatted = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-      const jamFormatted = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
-      document.getElementById('realtimeDate').innerText = tglFormatted;
-      document.getElementById('realtimeClock').innerText = jamFormatted;
-      const wmDateEl = document.getElementById('wmDate');
-      const wmTimeEl = document.getElementById('wmTime');
-      if (wmDateEl) wmDateEl.innerText = tglFormatted;
-      if (wmTimeEl) wmTimeEl.innerText = jamFormatted + ' WIB';
-    }, 1000);
-
-    document.addEventListener('click', () => { if(!isProcessing) nisInput.focus(); });
-
-    function downloadDatabaseMurid() {
-      Swal.fire({ title: 'Menarik Data...', didOpen: () => Swal.showLoading() });
-      fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'getSiswaData' }) })
-      .then(res => res.json()).then(res => {
-        if(res.success) {
-          const cleanStudents = (res.data || []).map(s => ({
-            nis: String(s.nis || '').replace(/^'/, '').trim(),
-            nama: String(s.nama || '').trim(),
-            kelas: String(s.kelas || '').trim()
-          }));
-          localStorage.setItem('db_murid_lokal', JSON.stringify(cleanStudents));
-          if(res.shift) localStorage.setItem('db_shift_lokal', JSON.stringify(res.shift));
-          cekStatusDatabaseLokal(); 
-          tutupMenuAdmin();
-          Swal.fire({ 
-            icon: 'success', 
-            title: 'Update DB Berhasil!', 
-            text: `${res.data.length} data murid & jadwal shift tersimpan di lokal.`, 
-            timer: 2000, 
-            showConfirmButton: false 
-          }).then(() => nisInput.focus());
-        } else {
-          Swal.fire('Gagal', res.message || 'Gagal memproses data dari server.', 'error');
-        }
-      }).catch(err => Swal.fire('Error', 'Gagal terhubung ke server.', 'error'));
-    }
-
-    nisInput.addEventListener('keyup', function(e) {
-      if (e.key === 'Enter') {
-        if (!cekOtorisasiPerangkat()) {
-            mintaOtorisasiPerangkat();
-            this.value = '';
-            return;
-        }
-
-        const nis = this.value.trim();
-        if (!nis || isProcessing) return;
-
-        const polaNisValid = /^[0-9]{4,10}$/;
-        if (!polaNisValid.test(nis)) {
-            Swal.fire({
-                icon: 'warning',
-                title: 'Format Tidak Dikenali!',
-                html: '<h5 class="mt-2">Gunakan Kartu Presensi Resmi</h5><p class="text-muted">Pastikan QR Code yang Anda scan adalah benar.</p>',
-                timer: 3500,
-                showConfirmButton: false
-            });
-            this.value = ''; 
-            this.focus();
-            return;
-        }
-
-        isProcessing = true; this.disabled = true;
-
-        const dbLokal = JSON.parse(localStorage.getItem('db_murid_lokal') || '[]');
-        const student = dbLokal.find(s => s.nis === nis);
-        if (!student) {
-            Swal.fire({ icon: 'error', title: 'Tidak Ditemukan', text: 'NIS tidak ada di database lokal.', timer: 2000, showConfirmButton: false });
-            isProcessing = false; this.disabled = false; this.value = ''; this.focus(); return;
-        }
-
-        const dNow = new Date();
-        const jamStr = String(dNow.getHours()).padStart(2, '0') + ':' + String(dNow.getMinutes()).padStart(2, '0') + ':' + String(dNow.getSeconds()).padStart(2, '0');
-        const tglStr = `${String(dNow.getDate()).padStart(2, '0')}/${String(dNow.getMonth() + 1).padStart(2, '0')}/${dNow.getFullYear()}`;
-        
-        const h = dNow.getHours(); const m = dNow.getMinutes(); const s = dNow.getSeconds();
-        const day = dNow.getDay();
-        
-        const timeInSec = (h * 3600) + (m * 60) + s;
-        let statusScan = ''; let color = ''; let icon = '';
-
-        let tingkatKelas = "";
-        if (student.kelas.startsWith("X ") || student.kelas.startsWith("10 ")) tingkatKelas = "X";
-        else if (student.kelas.startsWith("XI ") || student.kelas.startsWith("11 ")) tingkatKelas = "XI";
-        else if (student.kelas.startsWith("XII ") || student.kelas.startsWith("12 ")) tingkatKelas = "XII";
-
-        let jadwal = null; let rulePriority = 0;
-        const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-        const todayDayStr = days[day];
-        const todayDateStr = dNow.getFullYear() + "-" + String(dNow.getMonth() + 1).padStart(2, '0') + "-" + String(dNow.getDate()).padStart(2, '0');
-        const shiftLokal = JSON.parse(localStorage.getItem('db_shift_lokal') || '[]');
-        
-        for (let i = 0; i < shiftLokal.length; i++) {
-            let r = shiftLokal[i];
-            let tipeAturan = String(r.tipe || '').toUpperCase().trim();
-            let matchTgl = (tipeAturan === 'TANGGAL' && r.hariTgl === todayDateStr);
-            let matchHari = (tipeAturan === 'HARI' && String(r.hariTgl || '').toLowerCase() === todayDayStr.toLowerCase());
-            
-            if (matchTgl || matchHari) {
-                let aturanKelas = String(r.kelas || 'SEMUA').trim().toUpperCase();
-                let tingkatMurid = String(tingkatKelas || '').trim().split(/[\s-]+/)[0].toUpperCase();
-                let matchKelas = (aturanKelas === 'SEMUA' || aturanKelas === tingkatMurid);
-                if (matchKelas) {
-                    let currentPrio = 0;
-                    if (matchTgl && aturanKelas !== 'SEMUA') currentPrio = 4;
-                    else if (matchTgl && aturanKelas === 'SEMUA') currentPrio = 3;
-                    else if (matchHari && aturanKelas !== 'SEMUA') currentPrio = 2;
-                    else if (matchHari && aturanKelas === 'SEMUA') currentPrio = 1;
-                    
-                    if (currentPrio > rulePriority) { rulePriority = currentPrio; jadwal = r; }
-                }
-            }
-        }
-
-        if (!jadwal || jadwal.kategori === 'Libur') {
-            statusScan = "HARI LIBUR / TIDAK ADA JADWAL"; color = "#6c757d"; icon = "fa-calendar-times";
-        } else if (jadwal.kategori === 'Upacara') {
-            if (timeInSec >= jadwal.bukaPagi && timeInSec <= jadwal.batasMasuk) {
-                statusScan = "HADIR TEPAT WAKTU PAGI"; color = "#198754"; icon = "fa-check-circle";
-            } else if (timeInSec > jadwal.batasMasuk && timeInSec <= jadwal.jamBlokirMasuk) {
-                statusScan = "TERLAMBAT PAGI"; color = "#dc3545"; icon = "fa-user-clock"; 
-            } else if (timeInSec > jadwal.jamBlokirMasuk) {
-                statusScan = "TIDAK HADIR UPACARA"; color = "#dc3545"; icon = "fa-user-times"; 
-            } else {
-                statusScan = "DI LUAR JAM"; color = "#6c757d"; icon = "fa-times-circle";
-            }
-        } else {
-            if (timeInSec >= jadwal.bukaPagi && timeInSec <= jadwal.batasMasuk) {
-                statusScan = "HADIR TEPAT WAKTU PAGI"; color = "#198754"; icon = "fa-check-circle";
-            } else if (timeInSec > jadwal.batasMasuk && timeInSec <= jadwal.jamBlokirMasuk) { 
-                statusScan = "TERLAMBAT PAGI"; color = "#dc3545"; icon = "fa-user-clock"; 
-            } else if (timeInSec > jadwal.jamBlokirMasuk && timeInSec < jadwal.mulaiPulang) { 
-                Swal.fire({ icon: 'error', title: 'PRESENSI DITOLAK', html: `<h4 class="text-danger fw-bold mt-2">WAKTU DIBLOKIR / BELUM SAATNYA PULANG</h4>`, timer: 3500, showConfirmButton: false });
-                isProcessing = false; this.disabled = false; this.value = ''; this.focus(); return;
-            } else if (timeInSec >= jadwal.mulaiPulang && timeInSec <= jadwal.tutupPulang) { 
-                statusScan = "PULANG TEPAT WAKTU"; color = "#0d6efd"; icon = "fa-home";
-            } else {
-                statusScan = "TIDAK ABSEN PULANG / LUAR JAM"; color = "#6c757d"; icon = "fa-times-circle";
-            }
-        }
-
-        let sesiDeteksi = (statusScan.includes("PAGI") || statusScan === "TIDAK HADIR UPACARA")
-          ? "Pagi"
-          : (statusScan === "PULANG TEPAT WAKTU" ? "Siang/Pulang" : "Luar Jam");
-
-        if (sesiDeteksi !== "Luar Jam") {
-            let riwayatLokal = JSON.parse(localStorage.getItem('riwayat_scan_lokal') || '{"tanggal":"","data":{}}');
-            if (riwayatLokal.tanggal !== tglStr) { riwayatLokal = { tanggal: tglStr, data: {} }; }
-
-            if (riwayatLokal.data[nis] === sesiDeteksi) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'TIDAK VALID!',
-                    html: `<h4 class="text-danger fw-bold mt-2">${student.nama}</h4>
-                           <h5 class="fw-bold">ANDA sudah presensi ${sesiDeteksi} hari ini!</h5>
-                           <p class="mb-0 text-muted">Sistem memblokir scan lebih dari 1x.</p>`,
-                    timer: 3500,
-                    showConfirmButton: false
-                });
-                isProcessing = false; this.disabled = false; this.value = ''; this.focus(); return;
-            } else {
-                riwayatLokal.data[nis] = sesiDeteksi;
-                localStorage.setItem('riwayat_scan_lokal', JSON.stringify(riwayatLokal));
-            }
-        }
-
-        const targetWidth = 320;
-        const targetHeight = 240;
-        canvas.width = targetWidth; canvas.height = targetHeight;
-        const ctx = canvas.getContext('2d'); ctx.translate(canvas.width, 0); ctx.scale(-1, 1);
-        ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
-        
-        const base64PhotoData = canvas.toDataURL('image/jpeg', 0.6);
-        const namaFileFoto = `Presensi_${nis}_${tglStr.replace(/\//g,'-')}_${jamStr.replace(/:/g,'-')}.jpg`;
-        
-        canvas.toBlob(async (blob) => {
-            if (photoDirectoryHandle) {
-                try {
-                    const fileHandle = await photoDirectoryHandle.getFileHandle(namaFileFoto, { create: true });
-                    const writable = await fileHandle.createWritable();
-                    await writable.write(blob);
-                    await writable.close();
-                } catch(e) { fallbackUnduhanBiasa(base64PhotoData, namaFileFoto); }
-            } else { fallbackUnduhanBiasa(base64PhotoData, namaFileFoto); }
-        }, 'image/jpeg', 0.6);
-        
-        const tx = db.transaction(["scans"], "readwrite");
-        tx.objectStore("scans").add({ nis: nis, tanggal: tglStr, waktu: jamStr, foto: "" });
-        
-        tx.oncomplete = function() {
-            hitungTotalPresensiLokal(true);
-            const countReq = db.transaction(["scans"], "readonly").objectStore("scans").count();
-            countReq.onsuccess = function() { 
-                document.getElementById('badgeAntrean').innerText = countReq.result; 
-                if (countReq.result >= AUTO_SYNC_THRESHOLD && !isSyncing) {
-                    exportExcelOffline(true); mulaiSinkronisasiKeServer();
-                }
-            }
-            
-            Swal.fire({
-              imageUrl: canvas.toDataURL('image/jpeg', 0.5), imageWidth: 200,
-              title: `<div style="color: ${color};"><i class="fas ${icon} me-2"></i>${statusScan}</div>`,
-              html: `<h4 class="fw-bold mt-2">${student.nama}</h4><p class="mb-1 text-muted">NISN: ${nis} | Kelas: ${student.kelas}</p><h2 style="color: ${color}; font-family: monospace; font-weight: bold;">${jamStr} WIB</h2>`,
-              timer: 1700, showConfirmButton: false
-            });
-            isProcessing = false; nisInput.disabled = false; nisInput.value = ''; nisInput.focus();
-        };
+      } catch (err) {
+        console.error("Sync Full Gagal:", err);
+        setSyncBadgeState("offline", "Sync: Mode Offline");
       }
-    });
-
-    function fallbackUnduhanBiasa(dataUrl, namaFile) {
-        const a = document.createElement('a'); a.href = dataUrl; a.download = namaFile; a.click(); 
     }
 
-    function jalankanPeriodicAutoSync() {
-        if (!db || isSyncing) return;
-        const tx = db.transaction(["scans"], "readonly");
-        const countReq = tx.objectStore("scans").count();
-        countReq.onsuccess = function() {
-            if (countReq.result > 0) {
-                console.log(`[Cron Sync] Menemukan ${countReq.result} sisa data, memicu pengiriman background...`);
-                mulaiSinkronisasiKeServer(true);
-            }
-        };
+    async function syncJadwalOtomatis(isManualClick = false) {
+      setSyncBadgeState("syncing", "Sync: Cek Jadwal...");
+      try {
+        let res = await kirimKeBackend({ action: "getJadwalOnly" });
+        // Fallback otomatis jika server belum diperbarui rute getJadwalOnly
+        if (!res || (!res.success && String(res.message || "").includes("tidak dikenali"))) {
+          res = await kirimKeBackend({ action: "getSiswaData" });
+          if (res && res.success && Array.isArray(res.data)) {
+            const map = {};
+            res.data.forEach(s => { if (s.nis) map[String(s.nis).trim()] = s; });
+            localStudentsMap = map;
+            localStorage.setItem("stp2k_kiosk_students", JSON.stringify(map));
+          }
+        }
+
+        if (res && res.success && Array.isArray(res.shift)) {
+          localMasterShift = res.shift;
+          localStorage.setItem("stp2k_kiosk_shift", JSON.stringify(res.shift));
+          nextSyncTimestamp = Date.now() + AUTO_SYNC_INTERVAL_MS;
+          perbaruiTampilanJadwalHariIni();
+
+          const now = new Date();
+          setSyncBadgeState("ok", `Sync: ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())} WIB`);
+
+          if (isManualClick) {
+            Swal.fire({ icon: "success", title: "Jadwal Terbarui", text: "Aturan jadwal terbaru berhasil disinkronkan.", timer: 1400, showConfirmButton: false });
+          }
+        } else {
+          throw new Error("Gagal memuat jadwal");
+        }
+      } catch (err) {
+        nextSyncTimestamp = Date.now() + AUTO_SYNC_INTERVAL_MS;
+        setSyncBadgeState("offline", "Sync: Offline (Cache)");
+      }
     }
 
-    let syncWatchdogTimer = null;
-    let syncRetryTimer = null;
-
-    function mulaiSinkronisasiKeServer(isSilent = false) {
-        if (!db) {
-            if (!isSilent) Swal.fire('Error', 'Database lokal belum siap.', 'error');
-            return;
-        }
-        
-        if (!isSilent) {
-            const modalEl = document.getElementById('modalMenuAdmin');
-            const modal = bootstrap.Modal.getInstance(modalEl);
-            if (modal) modal.hide();
-        }
-
-        if (isSyncing) {
-            if (!isSilent) {
-                Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'Proses pengiriman paket sedang berjalan...', showConfirmButton: false, timer: 2500 });
-            }
-            return;
-        }
-
-        clearInterval(syncRetryTimer);
-
-        const tx = db.transaction(["scans"], "readonly");
-        const request = tx.objectStore("scans").getAll();
-
-        request.onsuccess = function() {
-            const dataBelumTerkirim = request.result;
-            if (dataBelumTerkirim.length > 0) {
-                isSyncing = true;
-                clearTimeout(syncWatchdogTimer);
-                syncWatchdogTimer = setTimeout(() => { isSyncing = false; }, 35000);
-
-                const monitor = document.getElementById('syncMonitor');
-                monitor.classList.remove('d-none');
-                monitor.style.zIndex = '10000';
-                monitor.style.borderLeftColor = '#f59e0b';
-                document.getElementById('syncIcon').className = 'fas fa-sync-alt spin-icon text-warning fa-lg';
-                
-                kirimDataMicroBatch(dataBelumTerkirim, 0, dataBelumTerkirim.length, isSilent);
-            } else {
-                updateBadgeAntrean();
-                if (!isSilent) Swal.fire({ icon: 'info', title: 'Tuntas', text: 'Tidak ada data antrean. PC aman dimatikan.', timer: 1800, showConfirmButton: false });
-            }
-        };
+    function setSyncBadgeState(state, text) {
+      const badge = document.getElementById("syncStatusBadge");
+      const icon = document.getElementById("syncStatusIcon");
+      const label = document.getElementById("syncStatusText");
+      badge.classList.remove("syncing", "offline");
+      if (state === "syncing") {
+        badge.classList.add("syncing");
+        icon.className = "fas fa-sync fa-spin";
+      } else if (state === "offline") {
+        badge.classList.add("offline");
+        icon.className = "fas fa-exclamation-triangle";
+      } else {
+        icon.className = "fas fa-check-circle text-success";
+      }
+      label.innerText = text;
     }
 
-    function kirimDataMicroBatch(dataArray, currentIndex, totalData, isSilent) {
-        if (currentIndex >= dataArray.length) {
-            clearTimeout(syncWatchdogTimer);
-            isSyncing = false; 
-            updateBadgeAntrean();
-            document.getElementById('syncIcon').className = 'fas fa-check-circle text-success fa-lg';
-            document.getElementById('syncMonitor').style.borderLeftColor = '#198754';
-            document.getElementById('syncProgressText').innerText = `Selesai Terkirim! (Aman Dimatikan)`;
-            document.getElementById('syncDetailText').innerText = `${totalData} data berhasil masuk server.`;
-            setTimeout(() => { document.getElementById('syncMonitor').classList.add('d-none'); }, 4000);
-            return;
-        }
-        
-        const batchSlice = dataArray.slice(currentIndex, currentIndex + MICRO_BATCH_SIZE);
-        const endNum = Math.min(currentIndex + batchSlice.length, totalData);
-        const sisaSetelahPaket = totalData - endNum;
+    // --- 5. RESOLVER JADWAL HARI INI & UPDATE TEKS BERJALAN + 4 KOLOM ---
+    function cariJadwalAktifLokal(tingkatKelas, dateObj) {
+      if (!Array.isArray(localMasterShift) || localMasterShift.length === 0) return null;
 
-        document.getElementById('syncProgressText').innerText = `Mengirim Paket: ${currentIndex + 1}–${endNum} dari ${totalData}`;
-        document.getElementById('syncDetailText').innerText = `Menyimpan ${batchSlice.length} data sekaligus (Jangan matikan PC)...`;
+      const todayIso = getTanggalKeyIso(dateObj);
+      const todayDay = NAMA_HARI[dateObj.getDay()].toLowerCase();
+      const targetKls = String(tingkatKelas || "SEMUA").trim().toUpperCase();
 
-        clearTimeout(syncWatchdogTimer);
-        syncWatchdogTimer = setTimeout(() => { isSyncing = false; }, 35000);
+      let selected = null;
+      let highestPrio = 0;
 
-        const kioskId = "Kiosk " + (localStorage.getItem("stp2k_kiosk_number") || "1");
-        const payloadItems = batchSlice.map(item => ({
-            id: item.id,
-            nis: String(item.nis).trim(),
-            waktu: item.waktu,
-            tanggal: item.tanggal
-        }));
+      for (let i = 0; i < localMasterShift.length; i++) {
+        const r = localMasterShift[i];
+        const tipe = String(r.tipe || "").toUpperCase();
+        const hariTgl = String(r.hariTgl || "").trim();
+        const klsRule = String(r.kelas || "SEMUA").toUpperCase();
 
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+        const matchTgl = (tipe === "TANGGAL" && hariTgl === todayIso);
+        const matchHari = (tipe === "HARI" && hariTgl.toLowerCase() === todayDay);
 
-        fetch(API_URL, {
-            method: "POST",
-            redirect: "follow",
-            signal: controller.signal,
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ 
-                action: "prosesScanHadirBatch",
-                items: payloadItems,
-                kioskId: kioskId 
-            })
-        })
-        .then(res => {
-            clearTimeout(timeoutId);
-            if (!res.ok) throw new Error("HTTP Error " + res.status);
-            return res.json();
-        })
-        .then(res => {
-            if (!res || !res.success || !Array.isArray(res.processedIds)) {
-                throw new Error((res && res.message) || "Respon server tidak valid");
+        if (matchTgl || matchHari) {
+          const matchKelas = (klsRule === "SEMUA" || targetKls === "SEMUA" || klsRule === targetKls);
+          if (matchKelas) {
+            let prio = 0;
+            if (matchTgl && klsRule !== "SEMUA") prio = 4;
+            else if (matchTgl && klsRule === "SEMUA") prio = 3;
+            else if (matchHari && klsRule !== "SEMUA") prio = 2;
+            else if (matchHari && klsRule === "SEMUA") prio = 1;
+
+            if (prio > highestPrio) {
+              highestPrio = prio;
+              selected = r;
             }
-
-            const tx = db.transaction(["scans"], "readwrite");
-            const store = tx.objectStore("scans");
-            res.processedIds.forEach(confirmedId => store.delete(confirmedId));
-
-            tx.oncomplete = () => {
-                updateBadgeAntrean();
-                document.getElementById('badgeAntrean').innerText = sisaSetelahPaket;
-                setTimeout(() => kirimDataMicroBatch(dataArray, currentIndex + batchSlice.length, totalData, isSilent), 300);
-            };
-            tx.onerror = () => {
-                throw new Error("Gagal memperbarui checkpoint IndexedDB lokal");
-            };
-        })
-        .catch(err => {
-            clearTimeout(timeoutId);
-            clearTimeout(syncWatchdogTimer);
-            isSyncing = false; 
-            updateBadgeAntrean();
-            
-            document.getElementById('syncIcon').className = 'fas fa-exclamation-triangle text-danger fa-lg spin-icon';
-            document.getElementById('syncMonitor').style.borderLeftColor = '#dc3545';
-            document.getElementById('syncProgressText').innerText = `Koneksi Terputus! (${totalData - currentIndex} Data Aman di PC)`;
-            
-            const pesanGagal = (err.name === 'AbortError')
-                ? "Jaringan lambat / internet terputus (Timeout 15 detik)."
-                : (err.message || "Gagal menghubungi Server.");
-            
-            let countdown = 10;
-            document.getElementById('syncDetailText').innerHTML = `<span class="text-danger fw-bold">${pesanGagal}</span> <br> Lanjut otomatis dalam ${countdown} detik...`;
-            
-            clearInterval(syncRetryTimer);
-            syncRetryTimer = setInterval(() => {
-                countdown--;
-                document.getElementById('syncDetailText').innerHTML = `<span class="text-danger fw-bold">${pesanGagal}</span> <br> Lanjut otomatis dalam ${countdown} detik...`;
-                if (countdown <= 0) {
-                    clearInterval(syncRetryTimer);
-                    mulaiSinkronisasiKeServer(true);
-                }
-            }, 1000);
-        });
+          }
+        }
+      }
+      return selected;
     }
 
-    function exportExcelOffline(isAuto = false) {
-        if (!db){
-          if (!isAuto) Swal.fire('Error', 'Database lokal belum siap.', 'error');
+    function perbaruiTampilanJadwalHariIni() {
+      const now = new Date();
+      const namaHariIni = NAMA_HARI[now.getDay()];
+      const rule = cariJadwalAktifLokal("SEMUA", now);
+
+      let teksMarquee = "";
+      let teksBanner = "";
+
+      if (!rule) {
+        teksMarquee = `Jadwal Terkini: ${namaHariIni} — Belum ada aturan jadwal aktif di server. Menunggu sinkronisasi...`;
+        teksBanner = `Aturan: ${namaHariIni} • Belum ada jadwal terdaftar di MasterJadwalV2`;
+        document.getElementById("cardJamMasuk").innerText = "--:-- - --:--";
+        document.getElementById("cardToleransiMasuk").innerText = "Tidak ada jadwal";
+        document.getElementById("cardJamPulang").innerText = "--:-- - --:--";
+        document.getElementById("cardSubPulang").innerText = "Tidak ada jadwal";
+        document.getElementById("cardKetJadwal").innerText = "Jadwal: Belum Diatur";
+      } else if (String(rule.kategori).toLowerCase() === "libur") {
+        const ket = rule.keterangan || "Hari Libur Sekolah";
+        teksMarquee = `Jadwal Terkini: ${namaHariIni} (${rule.kelas || "Semua"}) | STATUS: LIBUR (${ket}) — Mesin Presensi Ditutup Hari Ini...`;
+        teksBanner = `Aturan: ${namaHariIni} (${rule.kelas || "Semua"}) • LIBUR • ${ket}`;
+        document.getElementById("cardJamMasuk").innerText = "LIBUR";
+        document.getElementById("cardToleransiMasuk").innerText = ket;
+        document.getElementById("cardJamPulang").innerText = "TUTUP";
+        document.getElementById("cardSubPulang").innerText = "Tidak ada KBM";
+        document.getElementById("cardKetJadwal").innerText = `Status: ${ket}`;
+      } else {
+        const bukaStr = secondsToHHMM(rule.bukaPagi);
+        const batasStr = secondsToHHMM(rule.batasMasuk);
+        const blokirStr = secondsToHHMM(rule.jamBlokirMasuk);
+        const mulaiPulangStr = secondsToHHMM(rule.mulaiPulang);
+        const tutupPulangStr = secondsToHHMM(rule.tutupPulang);
+        const ket = rule.keterangan || (rule.kategori === "Upacara" ? "Upacara Bendera" : "Hari Sekolah Biasa");
+        const klsLabel = rule.kelas || "Semua";
+
+        teksMarquee = `Jadwal Terkini: ${namaHariIni} (${klsLabel}) | Masuk ${bukaStr}-${batasStr} (Blokir ${blokirStr}) | Pulang ${mulaiPulangStr}-${tutupPulangStr} | ${ket} — Siap Melayani Scan Presensi Anda...`;
+        teksBanner = `Aturan: ${namaHariIni} (${klsLabel}) • Datang ${bukaStr}–${batasStr} (Blokir ${blokirStr}) • Pulang ${mulaiPulangStr}–${tutupPulangStr} • ${ket}`;
+
+        document.getElementById("cardJamMasuk").innerText = `${bukaStr} - ${batasStr}`;
+        document.getElementById("cardToleransiMasuk").innerText = `Toleransi s.d. ${blokirStr}`;
+
+        if (String(rule.kategori).toLowerCase() === "upacara") {
+          document.getElementById("cardJamPulang").innerText = "KHUSUS PAGI";
+          document.getElementById("cardSubPulang").innerText = "Sesi Upacara / Apel";
+        } else {
+          document.getElementById("cardJamPulang").innerText = `${mulaiPulangStr} - ${tutupPulangStr}`;
+          document.getElementById("cardSubPulang").innerText = "Sesi Kepulangan";
+        }
+        document.getElementById("cardKetJadwal").innerText = `Jadwal: ${ket}`;
+      }
+
+      document.getElementById("marqueeText1").innerText = teksMarquee;
+      document.getElementById("marqueeText2").innerText = teksMarquee;
+      document.getElementById("cameraRuleText").innerText = teksBanner;
+    }
+
+    // --- 6. LOGIKA SCAN KARTU QR & VALIDASI SHIFT INSTAN ---
+    function prosesScanKartu(rawCode) {
+      const nis = String(rawCode).replace(/^'/, "").trim();
+      const student = localStudentsMap[nis];
+
+      if (!student) {
+        bunyiBeep(false);
+        tampilkanFeedback("error", `NIS/QR "${nis}" tidak terdaftar di database!`, 0);
+        return;
+      }
+
+      const now = new Date();
+      const timeInSec = (now.getHours() * 3600) + (now.getMinutes() * 60) + now.getSeconds();
+      const waktuStr = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+      const tanggalStr = getTanggalKeySlash(now);
+
+      let tingkat = "";
+      if (student.kelas.startsWith("X ") || student.kelas.startsWith("10 ")) tingkat = "X";
+      else if (student.kelas.startsWith("XI ") || student.kelas.startsWith("11 ")) tingkat = "XI";
+      else if (student.kelas.startsWith("XII ") || student.kelas.startsWith("12 ")) tingkat = "XII";
+
+      const jadwal = cariJadwalAktifLokal(tingkat, now);
+      if (!jadwal || String(jadwal.kategori).toLowerCase() === "libur") {
+        bunyiBeep(false);
+        tampilkanFeedback("error", `${student.nama} (${student.kelas}) — Hari Libur / Tidak Ada Jadwal!`, 0);
+        return;
+      }
+
+      let statusHadir = "";
+      let sesiScan = "";
+      let poin = 0;
+
+      if (String(jadwal.kategori).toLowerCase() === "upacara") {
+        if (timeInSec >= jadwal.bukaPagi && timeInSec <= jadwal.batasMasuk) {
+          statusHadir = "Hadir Tepat Waktu Pagi";
+          sesiScan = "Pagi";
+        } else if (timeInSec > jadwal.batasMasuk && timeInSec <= jadwal.jamBlokirMasuk) {
+          const menitTelat = Math.ceil((timeInSec - jadwal.batasMasuk) / 60);
+          poin = Math.min(menitTelat, 5);
+          statusHadir = `Terlambat Pagi (${menitTelat} mnt)`;
+          sesiScan = "Pagi";
+        } else if (timeInSec > jadwal.jamBlokirMasuk) {
+          poin = 10;
+          statusHadir = "Tidak Hadir Upacara";
+          sesiScan = "Pagi";
+        } else {
+          bunyiBeep(false);
+          tampilkanFeedback("warning", `${student.nama} — Belum Waktunya Presensi Upacara!`, 0);
           return;
-        } 
-
-        const tx = db.transaction(["scans"], "readonly");
-        const request = tx.objectStore("scans").getAll();
-        request.onsuccess = function() {
-            const dataAntrean = request.result;
-            if (dataAntrean.length === 0) {
-              if (!isAuto) {
-                    tutupMenuAdmin();
-                    Swal.fire({ icon: 'info', title: 'Data Kosong', text: 'Tidak ada data antrean lokal untuk di-backup.', timer: 2000, showConfirmButton: false });
-                }
-                return;
-            }
-            const dbLokal = JSON.parse(localStorage.getItem('db_murid_lokal') || '[]');
-            let excelData = [['No', 'Tanggal', 'Waktu', 'NISN', 'Nama Siswa', 'Kelas']];
-            dataAntrean.forEach((scan, i) => {
-                const s = dbLokal.find(x => x.nis === scan.nis) || { nama: '-', kelas: '-' };
-                excelData.push([i + 1, scan.tanggal, scan.waktu, scan.nis, s.nama, s.kelas]);
-            });
-            const ws = XLSX.utils.aoa_to_sheet(excelData); 
-            const wb = XLSX.utils.book_new(); 
-            XLSX.utils.book_append_sheet(wb, ws, "Backup_Presensi");
-            const namaFile = `Backup_Presensi_${new Date().toISOString().slice(0,10)}.xlsx`;
-            XLSX.writeFile(wb, namaFile);
-
-            if (!isAuto) {
-                tutupMenuAdmin();
-                Swal.fire({ 
-                    icon: 'success', 
-                    title: 'Backup Excel Selesai!', 
-                    text: `${dataAntrean.length} data berhasil diunduh (${namaFile}).`, 
-                    timer: 2200, 
-                    showConfirmButton: false 
-                }).then(() => nisInput.focus());
-            }
-        };
-    }
-
-    function clearAntreanLokal() {
-        Swal.fire({
-            title: 'Hapus Paksa Antrean?',
-            html: "Tindakan ini akan <b>menghapus permanen</b> seluruh tumpukan data gagal kirim di Kiosk PC ini.<br><br>Gunakan jika antrean error atau nyangkut parah.",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#dc3545',
-            cancelButtonColor: '#6c757d',
-            confirmButtonText: '<i class="fas fa-trash-alt me-2"></i>Ya, Kosongkan!'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                if (!db) return Swal.fire('Error', 'Database Kiosk belum siap.', 'error');
-                const tx = db.transaction(["scans"], "readwrite");
-                const store = tx.objectStore("scans");
-                const clearRequest = store.clear();
-
-                clearRequest.onsuccess = function() {
-                    clearInterval(syncRetryTimer);
-                    clearTimeout(syncWatchdogTimer);
-                    isSyncing = false;
-                    updateBadgeAntrean();
-                    document.getElementById('syncMonitor').classList.add('d-none');
-                    Swal.fire('Terhapus!', 'Antrean lokal berhasil dikosongkan. Mesin siap digunakan normal.', 'success');
-                };
-                clearRequest.onerror = function() {
-                    Swal.fire('Gagal', 'Tidak dapat mengakses database lokal PC.', 'error');
-                };
-            }
-        });
-    }
-
-    function updateBadgeAntrean() {
-        if(!db) return;
-        const countReq = db.transaction(["scans"], "readonly").objectStore("scans").count();
-        countReq.onsuccess = function() {
-            const sisa = countReq.result;
-            const badgeMenu = document.getElementById('badgeAntrean');
-            if (badgeMenu) badgeMenu.innerText = sisa;
-
-            const topBadge = document.getElementById('syncStatusBadge');
-            if (topBadge) {
-                if (sisa === 0) {
-                    topBadge.className = 'badge bg-success p-2 me-1';
-                    topBadge.innerHTML = `<i class="fas fa-check-circle me-1"></i> Aman Dimatikan (0)`;
-                } else {
-                    topBadge.className = 'badge bg-warning text-dark p-2 me-1';
-                    topBadge.innerHTML = `<i class="fas fa-clock me-1"></i> Antrean: ${sisa} (Jangan Matikan PC)`;
-                }
-            }
         }
+      } else {
+        if (timeInSec >= jadwal.bukaPagi && timeInSec <= jadwal.batasMasuk) {
+          statusHadir = "Hadir Tepat Waktu Pagi";
+          sesiScan = "Pagi";
+        } else if (timeInSec > jadwal.batasMasuk && timeInSec <= jadwal.jamBlokirMasuk) {
+          const menitTelat = Math.ceil((timeInSec - jadwal.batasMasuk) / 60);
+          poin = Math.min(menitTelat, 5);
+          statusHadir = `Terlambat Pagi (${menitTelat} mnt)`;
+          sesiScan = "Pagi";
+        } else if (timeInSec > jadwal.jamBlokirMasuk && timeInSec < jadwal.mulaiPulang) {
+          bunyiBeep(false);
+          tampilkanFeedback("error", `${student.nama} — DITOLAK! Waktu Pagi Ditutup / Belum Jam Pulang.`, 0);
+          return;
+        } else if (timeInSec >= jadwal.mulaiPulang && timeInSec <= jadwal.tutupPulang) {
+          statusHadir = "Pulang Tepat Waktu";
+          sesiScan = "Pulang";
+        } else {
+          bunyiBeep(false);
+          tampilkanFeedback("warning", `${student.nama} — Di Luar Jam Operasional Mesin!`, 0);
+          return;
+        }
+      }
+
+      // Anti-double scan pada sesi yang sama di hari yang sama
+      const historyKey = `${nis}|${sesiScan}`;
+      if (dailyScanHistory[historyKey]) {
+        bunyiBeep(false);
+        tampilkanFeedback("warning", `${student.nama} (${student.kelas}) sudah presensi ${sesiScan} pukul ${dailyScanHistory[historyKey]}!`, 0);
+        return;
+      }
+
+      // Catat ke riwayat harian & antrean Micro-Batch
+      dailyScanHistory[historyKey] = waktuStr.substring(0, 5);
+      localStorage.setItem("stp2k_kiosk_history_" + tanggalStr, JSON.stringify(dailyScanHistory));
+
+      scanQueue.push({
+        id: "Q-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+        nis: nis,
+        nama: student.nama,
+        kelas: student.kelas,
+        waktu: waktuStr,
+        tanggal: tanggalStr,
+        statusLokal: statusHadir,
+        poin: poin
+      });
+      simpanQueueLokal();
+
+      bunyiBeep(true);
+      const tipeAlert = poin > 0 ? "warning" : "success";
+      tampilkanFeedback(tipeAlert, `✅ ${student.nama} (${student.kelas}) • ${statusHadir} (${waktuStr.substring(0, 5)})`, poin);
+
+      if (scanQueue.length >= 10) {
+        prosesAntreanMicroBatch();
+      }
     }
-    
-    function hitungTotalPresensiLokal(isScan = false) {
-        const tglHariIni = new Date().toDateString();
-        let stats = JSON.parse(localStorage.getItem('statistik_presensi') || '{"tanggal":"","count":0}');
-        if(stats.tanggal !== tglHariIni) stats = { tanggal: tglHariIni, count: 0 };
-        if(isScan) stats.count += 1;
-        localStorage.setItem('statistik_presensi', JSON.stringify(stats));
-        document.getElementById('countLokalDisplay').innerText = stats.count;
+
+    function tampilkanFeedback(type, message, poin) {
+      const banner = document.getElementById("scanFeedbackBanner");
+      const poinEl = document.getElementById("poinDisplay");
+      banner.className = "scan-feedback-banner flex-grow-1 " + type;
+      banner.innerText = message;
+      poinEl.innerText = poin;
+
+      clearTimeout(feedbackResetTimer);
+      feedbackResetTimer = setTimeout(() => {
+        banner.className = "scan-feedback-banner flex-grow-1";
+        banner.innerText = "Silakan scan kartu untuk memulai presensi";
+        poinEl.innerText = "0";
+      }, 4500);
+    }
+
+    // --- 7. PENGIRIMAN MICRO-BATCH KE SERVER ---
+    let isFlushingBatch = false;
+    async function prosesAntreanMicroBatch() {
+      if (isFlushingBatch || scanQueue.length === 0) return;
+      isFlushingBatch = true;
+      const paket = scanQueue.slice(0, BATCH_MAX_SIZE);
+
+      try {
+        const res = await kirimKeBackend({
+          action: "prosesScanHadirBatch",
+          items: paket,
+          kioskId: "KIOSK-" + kioskId
+        });
+
+        if (res && res.success && Array.isArray(res.processedIds)) {
+          const doneSet = new Set(res.processedIds);
+          scanQueue = scanQueue.filter(item => !doneSet.has(item.id));
+          simpanQueueLokal();
+        }
+      } catch (err) {
+        console.warn("Menunggu koneksi untuk kirim antrean batch:", err);
+      } finally {
+        isFlushingBatch = false;
+      }
+    }
+
+    // --- 8. KUNCI KIOSK & PENGATURAN ADMIN (VERIFIKASI PIN SERVER) ---
+    function handleKioskLockClick() {
+      if (!isKioskLocked) {
+        isKioskLocked = true;
+        updateLockUI();
+        Swal.fire({ icon: "info", title: "Kiosk Dikunci", text: "Mode keamanan Kiosk diaktifkan kembali.", timer: 1300, showConfirmButton: false });
+        return;
+      }
+      verifikasiPinSebelumAksi(() => {
+        isKioskLocked = false;
+        updateLockUI();
+        Swal.fire({ icon: "success", title: "Kiosk Terbuka", text: "Otorisasi berhasil dicatat di LogKiosk.", timer: 1400, showConfirmButton: false });
+      });
+    }
+
+    function bukaMenuPengaturanKiosk() {
+      const jalankanMenu = async () => {
+        const { value: aksi } = await Swal.fire({
+          title: `Kontrol Kiosk #${kioskId}`,
+          input: "select",
+          inputOptions: {
+            sync_jadwal: "1. Sinkronisasi Jadwal Sekarang",
+            sync_full: "2. Sinkronisasi Penuh (Murid + Jadwal)",
+            set_id: "3. Ubah Nomor / ID Kiosk",
+            set_url: "4. Atur URL Web App GAS",
+            export_excel: "5. Download Log Scan Hari Ini (Excel)",
+            lock: "6. Kunci Kiosk Kembali"
+          },
+          showCancelButton: true,
+          confirmButtonText: "Jalankan"
+        });
+
+        if (aksi === "sync_jadwal") {
+          syncJadwalOtomatis(true);
+        } else if (aksi === "sync_full") {
+          syncFullDatabase(true);
+        } else if (aksi === "set_id") {
+          const { value: newId } = await Swal.fire({ title: "ID Kiosk", input: "text", inputValue: kioskId, showCancelButton: true });
+          if (newId && newId.trim()) {
+            kioskId = newId.trim();
+            localStorage.setItem("stp2k_kiosk_id", kioskId);
+            document.getElementById("kioskIdDisplay").innerText = kioskId;
+          }
+        } else if (aksi === "set_url") {
+          const currentUrl = localStorage.getItem("stp2k_gas_url") || GAS_WEB_APP_URL;
+          const { value: newUrl } = await Swal.fire({ title: "URL Web App GAS (/exec)", input: "url", inputValue: currentUrl, showCancelButton: true });
+          if (newUrl && newUrl.trim()) {
+            localStorage.setItem("stp2k_gas_url", newUrl.trim());
+            syncFullDatabase(true);
+          }
+        } else if (aksi === "export_excel") {
+          exportLogHarianExcel();
+        } else if (aksi === "lock") {
+          isKioskLocked = true;
+          updateLockUI();
+        }
+      };
+
+      if (isKioskLocked) {
+        verifikasiPinSebelumAksi(() => {
+          isKioskLocked = false;
+          updateLockUI();
+          jalankanMenu();
+        });
+      } else {
+        jalankanMenu();
+      }
+    }
+
+    async function verifikasiPinSebelumAksi(onSuccessCallback) {
+      const { value: pin } = await Swal.fire({
+        title: "Otorisasi PIN Kiosk",
+        input: "password",
+        inputPlaceholder: "Masukkan PIN Keamanan Kiosk",
+        showCancelButton: true,
+        confirmButtonText: "Buka Kunci"
+      });
+      if (!pin) return;
+
+      Swal.fire({ title: "Memverifikasi PIN...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const res = await kirimKeBackend({
+          action: "verifikasiPinKiosk",
+          pin: pin,
+          kioskId: "KIOSK-" + kioskId
+        });
+        Swal.close();
+        if (res && res.success) {
+          onSuccessCallback();
+        } else {
+          Swal.fire("Akses Ditolak", res?.message || "PIN Keamanan Salah!", "error");
+        }
+      } catch (err) {
+        Swal.close();
+        Swal.fire("Gagal Koneksi", "Tidak dapat memverifikasi PIN ke server.", "error");
+      }
+    }
+
+    function updateLockUI() {
+      const badge = document.getElementById("lockStatusBadge");
+      const icon = document.getElementById("lockStatusIcon");
+      const text = document.getElementById("lockStatusText");
+      if (isKioskLocked) {
+        badge.classList.remove("unlocked");
+        icon.className = "fas fa-lock text-warning";
+        text.innerText = "Kunci Kiosk";
+      } else {
+        badge.classList.add("unlocked");
+        icon.className = "fas fa-lock-open text-success";
+        text.innerText = "Kiosk Terbuka";
+      }
+    }
+
+    function exportLogHarianExcel() {
+      const rows = [["NIS", "Sesi", "Jam Scan", "Tanggal"]];
+      const tgl = getTanggalKeySlash(new Date());
+      Object.keys(dailyScanHistory).forEach(k => {
+        const [nis, sesi] = k.split("|");
+        rows.push([nis, sesi, dailyScanHistory[k], tgl]);
+      });
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Log_Kiosk");
+      XLSX.writeFile(wb, `Backup_Kiosk_${kioskId}_${tgl.replace(/\//g, "-")}.xlsx`);
+    }
+
+    // --- 9. KAMERA & HELPER UTILITAS ---
+    async function mulaiKamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+        document.getElementById("video").srcObject = stream;
+      } catch (e) {
+        console.warn("Kamera tidak tersedia:", e);
+      }
+    }
+
+    function bunyiBeep(isSuccess) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = isSuccess ? "sine" : "sawtooth";
+        osc.frequency.setValueAtTime(isSuccess ? 880 : 220, ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + (isSuccess ? 0.14 : 0.32));
+      } catch (e) {}
+    }
+
+    function pad2(n) { return String(n).padStart(2, "0"); }
+    function secondsToHHMM(sec) {
+      const s = Number(sec) || 0;
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      return `${pad2(h)}:${pad2(m)}`;
+    }
+    function getTanggalKeyIso(d) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    }
+    function getTanggalKeySlash(d) {
+      return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
     }
   </script>
 </body>
