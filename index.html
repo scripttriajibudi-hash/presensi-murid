@@ -495,79 +495,58 @@
     }
     .spin-icon { animation: spin 1.5s linear infinite; }
     @keyframes spin { 100% { transform: rotate(360deg); } }
-  /* --- 8. PANEL JADWAL PRESENSI BERLAKU HARI INI --- */
-    .spds-bot-img {
-      width: 138px;
-      height: 128px;
-    }
-    .scan-input-shell {
-      height: 76px;
-    }
-    .face-alert-spotlight {
-      padding: 9px 14px;
-    }
-    .schedule-hud-card {
-      background: linear-gradient(135deg, rgba(8, 32, 62, 0.92) 0%, rgba(13, 47, 88, 0.88) 100%);
-      border: 1.5px solid rgba(56, 189, 248, 0.55);
-      border-radius: 14px;
-      padding: 9px 14px;
-      box-shadow: 0 4px 16px rgba(0, 229, 255, 0.16), inset 0 0 14px rgba(0, 229, 255, 0.08);
-    }
-    .schedule-hud-header {
+  /* --- JADWAL PRESENSI HARI INI (KOTAK MERAH DI ATAS SCAN HERE) --- */
+    .jadwal-hud-bar {
+      background: rgba(6, 24, 48, 0.92);
+      border: 1.5px solid rgba(0, 229, 255, 0.5);
+      border-radius: 12px;
+      padding: 7px 14px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-      padding-bottom: 5px;
-      border-bottom: 1px solid rgba(103, 232, 249, 0.22);
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.15);
     }
-    .schedule-hud-title {
-      font-size: 0.76rem;
+    .jadwal-hud-left {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+    .jadwal-hud-day {
+      font-size: 0.74rem;
       font-weight: 800;
-      letter-spacing: 0.6px;
       color: #67e8f9;
+      letter-spacing: 0.5px;
       text-transform: uppercase;
     }
-    .schedule-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .schedule-pill {
-      background: rgba(4, 15, 30, 0.75);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 9px;
-      padding: 5px 8px;
-      text-align: center;
-    }
-    .schedule-pill-label {
+    .jadwal-hud-sub {
       font-size: 0.66rem;
       font-weight: 700;
       color: #bae6fd;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      line-height: 1.15;
     }
-    .schedule-pill-time {
+    .jadwal-hud-items {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .jadwal-chip {
+      background: rgba(3, 13, 28, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+    .jadwal-chip span {
       font-family: 'Consolas', monospace;
-      font-size: 0.88rem;
       font-weight: 800;
       color: #fde047;
-      line-height: 1.25;
-      margin-top: 1px;
-    }
-    .schedule-multi-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(4, 15, 30, 0.72);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 0.76rem;
-      margin-top: 4px;
-    }
+    }  
   </style>
 </head>
 <body>
@@ -696,20 +675,7 @@
           <div class="spds-acronym">Sistem Pelayanan Digital Smerusaka</div>
         </div>
       </div>
-      <div class="spds-nameplate">SPDS-One</div>
-          <div class="spds-acronym">Sistem Pelayanan Digital Smerusaka</div>
-        </div>
-      </div>
-
-      <!-- PANEL JADWAL PRESENSI BERLAKU HARI INI -->
-      <div id="jadwalHariIniContainer" class="schedule-hud-card">
-        <div class="text-center text-info small fw-semibold py-1">
-          <i class="fas fa-clock me-1"></i> Memuat jadwal presensi hari ini...
-        </div>
-      </div>
-      
-      <!-- ZONA TENGAH: INPUT SCAN NEON DENGAN WAVEFORM & BARCODE -->
-      <div class="scan-input-shell">
+      <div id="jadwalHariIniContainer" class="jadwal-hud-bar"></div>
       <!-- ZONA TENGAH: INPUT SCAN NEON DENGAN WAVEFORM & BARCODE -->
       <div class="scan-input-shell">
         <div class="scan-input-inner">
@@ -880,7 +846,7 @@
         cekStatusDatabaseLokal(); 
         cekOtorisasiPerangkat();
         aturJedaWaktuKiosk();
-        renderJadwalHariIni(); // <-- TAMBAHAN
+        renderJadwalHariIni();
     });
 
     let syncIntervalTimer;
@@ -1014,49 +980,26 @@
             badge.innerHTML = `<i class="fas fa-database me-1"></i> DB Siap (${dbLokal.length})`;
         }
     }
-    function escapeHtmlHud(str) {
-        return String(str || '')
-            .replace(/&/g, '&')
-            .replace(/</g, '<')
-            .replace(/>/g, '>')
-            .replace(/"/g, '"');
-    }
-
-    function formatDetikKeJam(val) {
+    function formatJamJadwal(val) {
         if (val === null || val === undefined || val === '') return '--:--';
         if (typeof val === 'string' && val.includes(':')) return val.slice(0, 5);
-        const num = Number(val);
-        if (isNaN(num) || num < 0) return '--:--';
-        const jam = Math.floor(num / 3600);
-        const menit = Math.floor((num % 3600) / 60);
-        return String(jam).padStart(2, '0') + ':' + String(menit).padStart(2, '0');
+        const sec = Number(val);
+        if (isNaN(sec) || sec < 0) return '--:--';
+        return String(Math.floor(sec / 3600)).padStart(2, '0') + ':' + String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
     }
 
-    function ambilJadwalAktifPerTingkat(shiftLokal, todayDayStr, todayDateStr, tingkat) {
-        let jadwal = null;
-        let rulePriority = 0;
-        const tingkatMurid = String(tingkat || '').trim().toUpperCase();
-
+    function cariJadwalPerTingkat(shiftLokal, todayDayStr, todayDateStr, tingkat) {
+        let jadwal = null, rulePriority = 0;
         for (let i = 0; i < shiftLokal.length; i++) {
             const r = shiftLokal[i];
-            const tipeAturan = String(r.tipe || '').toUpperCase().trim();
-            const matchTgl = (tipeAturan === 'TANGGAL' && r.hariTgl === todayDateStr);
-            const matchHari = (tipeAturan === 'HARI' && String(r.hariTgl || '').toLowerCase() === todayDayStr.toLowerCase());
-
+            const tipe = String(r.tipe || '').toUpperCase().trim();
+            const matchTgl = (tipe === 'TANGGAL' && r.hariTgl === todayDateStr);
+            const matchHari = (tipe === 'HARI' && String(r.hariTgl || '').toLowerCase() === todayDayStr.toLowerCase());
             if (matchTgl || matchHari) {
-                const aturanKelas = String(r.kelas || 'SEMUA').trim().toUpperCase();
-                const matchKelas = (aturanKelas === 'SEMUA' || aturanKelas === tingkatMurid);
-                if (matchKelas) {
-                    let currentPrio = 0;
-                    if (matchTgl && aturanKelas !== 'SEMUA') currentPrio = 4;
-                    else if (matchTgl && aturanKelas === 'SEMUA') currentPrio = 3;
-                    else if (matchHari && aturanKelas !== 'SEMUA') currentPrio = 2;
-                    else if (matchHari && aturanKelas === 'SEMUA') currentPrio = 1;
-
-                    if (currentPrio > rulePriority) {
-                        rulePriority = currentPrio;
-                        jadwal = r;
-                    }
+                const kls = String(r.kelas || 'SEMUA').trim().toUpperCase();
+                if (kls === 'SEMUA' || kls === tingkat) {
+                    const prio = matchTgl ? (kls !== 'SEMUA' ? 4 : 3) : (kls !== 'SEMUA' ? 2 : 1);
+                    if (prio > rulePriority) { rulePriority = prio; jadwal = r; }
                 }
             }
         }
@@ -1064,128 +1007,67 @@
     }
 
     function renderJadwalHariIni() {
-        const container = document.getElementById('jadwalHariIniContainer');
-        if (!container) return;
+        const box = document.getElementById('jadwalHariIniContainer');
+        if (!box) return;
 
         const shiftLokal = JSON.parse(localStorage.getItem('db_shift_lokal') || '[]');
-        if (!Array.isArray(shiftLokal) || shiftLokal.length === 0) {
-            container.innerHTML = `
-              <div class="d-flex align-items-center justify-content-between text-warning" style="font-size:0.78rem;">
-                <span><i class="fas fa-exclamation-circle me-1"></i> <b>Jadwal Shift Belum Dimuat</b></span>
-                <span class="badge bg-warning text-dark">Klik Menu Admin → Update DB</span>
-              </div>`;
-            return;
-        }
-
         const dNow = new Date();
         const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
         const todayDayStr = days[dNow.getDay()];
         const todayDateStr = dNow.getFullYear() + "-" + String(dNow.getMonth() + 1).padStart(2, '0') + "-" + String(dNow.getDate()).padStart(2, '0');
 
-        const daftarTingkat = ['X', 'XI', 'XII'];
-        const kelompokJadwal = [];
+        if (!shiftLokal.length) {
+            box.innerHTML = `<div class="jadwal-hud-day"><i class="fas fa-calendar-alt me-1"></i> Jadwal ${todayDayStr}</div><div class="jadwal-chip text-warning">Belum dimuat • Klik Menu Admin → Update DB</div>`;
+            return;
+        }
 
-        daftarTingkat.forEach(tkt => {
-            const j = ambilJadwalAktifPerTingkat(shiftLokal, todayDayStr, todayDateStr, tkt);
-            const sig = !j
-                ? 'NONE'
-                : `${j.kategori}|${j.bukaPagi}|${j.batasMasuk}|${j.jamBlokirMasuk}|${j.mulaiPulang}|${j.tutupPulang}|${j.tipe}|${j.keterangan || ''}`;
-            const existing = kelompokJadwal.find(g => g.sig === sig);
-            if (existing) {
-                existing.kelasList.push(tkt);
-            } else {
-                kelompokJadwal.push({ sig: sig, jadwal: j, kelasList: [tkt] });
-            }
+        const groups = [];
+        ['X', 'XI', 'XII'].forEach(tkt => {
+            const j = cariJadwalPerTingkat(shiftLokal, todayDayStr, todayDateStr, tkt);
+            const sig = !j ? 'NONE' : `${j.kategori}|${j.bukaPagi}|${j.batasMasuk}|${j.jamBlokirMasuk}|${j.mulaiPulang}|${j.tutupPulang}`;
+            const found = groups.find(g => g.sig === sig);
+            if (found) found.kelas.push(tkt);
+            else groups.push({ sig, jadwal: j, kelas: [tkt] });
         });
 
-        // Jika semua tingkat (X, XI, XII) menggunakan 1 jadwal yang sama hari ini
-        if (kelompokJadwal.length === 1) {
-            const j = kelompokJadwal[0].jadwal;
+        if (groups.length === 1) {
+            const j = groups[0].jadwal;
             if (!j || j.kategori === 'Libur') {
-                const ket = (j && j.keterangan) ? ` (${escapeHtmlHud(j.keterangan)})` : '';
-                container.innerHTML = `
-                  <div class="schedule-hud-header mb-1">
-                    <span class="schedule-hud-title"><i class="fas fa-calendar-check me-1"></i> Jadwal Hari Ini (${todayDayStr})</span>
-                    <span class="badge bg-secondary">SEMUA KELAS</span>
+                box.innerHTML = `
+                  <div class="jadwal-hud-left">
+                    <span class="jadwal-hud-day"><i class="fas fa-calendar-day me-1"></i> Jadwal ${todayDayStr}</span>
+                    <span class="jadwal-hud-sub">Semua Kelas (X, XI, XII)</span>
                   </div>
-                  <div class="text-center fw-bold text-warning py-1" style="font-size:0.84rem;">
-                    <i class="fas fa-calendar-times me-1"></i> HARI LIBUR / TIDAK ADA JADWAL PRESENSI${ket}
-                  </div>`;
+                  <div class="jadwal-chip text-warning"><i class="fas fa-calendar-times me-1"></i> HARI LIBUR / TIDAK ADA JADWAL PRESENSI</div>`;
                 return;
             }
-
-            const isTglKhusus = String(j.tipe || '').toUpperCase().trim() === 'TANGGAL';
-            const badgeTipe = isTglKhusus
-                ? `<span class="badge bg-warning text-dark">KHUSUS TANGGAL</span>`
-                : `<span class="badge bg-info text-dark">${escapeHtmlHud(j.kategori || 'REGULER').toUpperCase()}</span>`;
-            const ketText = j.keterangan ? ` • ${escapeHtmlHud(j.keterangan)}` : '';
-
-            const bukaPagi = formatDetikKeJam(j.bukaPagi);
-            const batasMasuk = formatDetikKeJam(j.batasMasuk);
-            const blokirMasuk = formatDetikKeJam(j.jamBlokirMasuk);
-            const mulaiPulang = formatDetikKeJam(j.mulaiPulang);
-            const tutupPulang = formatDetikKeJam(j.tutupPulang);
-
-            const teksPulang = (j.kategori === 'Upacara' && (!j.mulaiPulang || Number(j.mulaiPulang) <= 0))
-                ? 'Sesuai Instruksi'
-                : `${mulaiPulang} - ${tutupPulang}`;
-
-            container.innerHTML = `
-              <div class="schedule-hud-header">
-                <span class="schedule-hud-title"><i class="fas fa-calendar-alt me-1"></i> Jadwal ${todayDayStr}${ketText}</span>
-                <div class="d-flex gap-1 align-items-center">
-                  ${badgeTipe}
-                  <span class="badge bg-primary">SEMUA KELAS</span>
-                </div>
+            const pulangTxt = (j.kategori === 'Upacara' && (!j.mulaiPulang || Number(j.mulaiPulang) <= 0))
+                ? 'Instruksi' : `${formatJamJadwal(j.mulaiPulang)}-${formatJamJadwal(j.tutupPulang)}`;
+            box.innerHTML = `
+              <div class="jadwal-hud-left">
+                <span class="jadwal-hud-day"><i class="fas fa-calendar-check me-1"></i> ${todayDayStr} (${j.kategori})</span>
+                <span class="jadwal-hud-sub">Semua Kelas</span>
               </div>
-              <div class="schedule-grid-3">
-                <div class="schedule-pill">
-                  <div class="schedule-pill-label text-success">Masuk Pagi</div>
-                  <div class="schedule-pill-time text-white">${bukaPagi} - ${batasMasuk}</div>
-                </div>
-                <div class="schedule-pill">
-                  <div class="schedule-pill-label text-warning">Batas Terlambat</div>
-                  <div class="schedule-pill-time">s.d. ${blokirMasuk}</div>
-                </div>
-                <div class="schedule-pill">
-                  <div class="schedule-pill-label text-info">Scan Pulang</div>
-                  <div class="schedule-pill-time" style="color:#67e8f9;">${teksPulang}</div>
-                </div>
+              <div class="jadwal-hud-items">
+                <div class="jadwal-chip">Masuk: <span>${formatJamJadwal(j.bukaPagi)}-${formatJamJadwal(j.batasMasuk)}</span></div>
+                <div class="jadwal-chip">Telat s.d: <span>${formatJamJadwal(j.jamBlokirMasuk)}</span></div>
+                <div class="jadwal-chip">Pulang: <span>${pulangTxt}</span></div>
               </div>`;
             return;
         }
 
-        // Jika antar tingkat kelas (X / XI / XII) memiliki jadwal berbeda hari ini
-        let rowsHtml = '';
-        kelompokJadwal.forEach(grp => {
-            const labelKelas = 'KELAS ' + grp.kelasList.join(', ');
-            const j = grp.jadwal;
-            if (!j || j.kategori === 'Libur') {
-                rowsHtml += `
-                  <div class="schedule-multi-row">
-                    <span class="badge bg-secondary">${labelKelas}</span>
-                    <span class="text-warning fw-bold">Libur / Tidak Ada Jadwal</span>
-                  </div>`;
-            } else {
-                const masukStr = `${formatDetikKeJam(j.bukaPagi)}-${formatDetikKeJam(j.batasMasuk)}`;
-                const telatStr = `Telat s.d ${formatDetikKeJam(j.jamBlokirMasuk)}`;
-                const pulangStr = `${formatDetikKeJam(j.mulaiPulang)}-${formatDetikKeJam(j.tutupPulang)}`;
-                rowsHtml += `
-                  <div class="schedule-multi-row">
-                    <span class="badge bg-primary">${labelKelas}</span>
-                    <span class="text-white fw-bold" style="font-family:monospace;">Masuk ${masukStr}</span>
-                    <span class="text-warning fw-semibold" style="font-family:monospace;">${telatStr}</span>
-                    <span class="text-info fw-bold" style="font-family:monospace;">Pulang ${pulangStr}</span>
-                  </div>`;
-            }
-        });
+        const chips = groups.map(g => {
+            const lbl = 'Kls ' + g.kelas.join(',');
+            if (!g.jadwal || g.jadwal.kategori === 'Libur') return `<div class="jadwal-chip">${lbl}: <span>Libur</span></div>`;
+            return `<div class="jadwal-chip">${lbl}: <span>${formatJamJadwal(g.jadwal.batasMasuk)} / ${formatJamJadwal(g.jadwal.mulaiPulang)}</span></div>`;
+        }).join('');
 
-        container.innerHTML = `
-          <div class="schedule-hud-header mb-1">
-            <span class="schedule-hud-title"><i class="fas fa-layer-group me-1"></i> Jadwal Berlaku Hari Ini (${todayDayStr})</span>
-            <span class="badge bg-warning text-dark">PER TINGKAT KELAS</span>
+        box.innerHTML = `
+          <div class="jadwal-hud-left">
+            <span class="jadwal-hud-day"><i class="fas fa-calendar-check me-1"></i> Jadwal ${todayDayStr}</span>
+            <span class="jadwal-hud-sub">Per Tingkat Kelas</span>
           </div>
-          ${rowsHtml}`;
+          <div class="jadwal-hud-items">${chips}</div>`;
     }
     let db;
     const request = indexedDB.open("PresensiLokalDB", 1);
@@ -1196,12 +1078,8 @@
       .then(stream => { video.srcObject = stream; })
       .catch(() => { Swal.fire('Error Kamera', 'Kamera tidak terdeteksi.', 'error'); });
     
-    let lastRenderedDateKey = ""; // <-- TAMBAHAN
     setInterval(() => {
       const d = new Date();
-      const dateKey = d.toDateString(); // <-- TAMBAHAN
-      if (lastRenderedDateKey && lastRenderedDateKey !== dateKey) { renderJadwalHariIni(); } // <-- TAMBAHAN
-      lastRenderedDateKey = dateKey; // <-- TAMBAHAN
       const tglFormatted = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
       const jamFormatted = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
       document.getElementById('realtimeDate').innerText = tglFormatted;
@@ -1226,8 +1104,8 @@
           }));
           localStorage.setItem('db_murid_lokal', JSON.stringify(cleanStudents));
           if(res.shift) localStorage.setItem('db_shift_lokal', JSON.stringify(res.shift));
-          cekStatusDatabaseLokal(); 
-          renderJadwalHariIni(); // <-- TAMBAHAN
+          cekStatusDatabaseLokal();
+          renderJadwalHariIni(); 
           tutupMenuAdmin();
           Swal.fire({ 
             icon: 'success', 
